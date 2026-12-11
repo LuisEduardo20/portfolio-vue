@@ -37,3 +37,18 @@ a{color:#0E1B2B}a:hover{color:#1A5FC2}
 html{scroll-behavior:smooth}*{box-sizing:border-box}body{font-family:'DM Sans',sans-serif}img{max-width:none}
 button:focus-visible,a:focus-visible{outline:3px solid #4C8DF2;outline-offset:3px}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+@media (max-width:700px){
+.lp-pad{padding-left:20px!important;padding-right:20px!important}
+.lp-h2{font-size:38px!important}
+.lp-root section[id]{scroll-margin-top:8px}
+.lp-track{grid-template-columns:1fr!important;gap:10px!important;padding:18px 10px!important}
+.lp-track>span:last-child{align-items:flex-start!important}
+.lp-track strong{font-size:22px!important}
+.lp-modal{max-height:92vh!important;border-radius:20px!important}
+.lp-modal>div:first-child{flex-wrap:wrap;padding:18px!important}
+.lp-modal>div:nth-child(2){padding:18px!important}
+.lp-modal figure img{height:260px!important}
+.lp-root header{gap:12px!important}
+.lp-root header nav{gap:14px 18px!important}
+}
