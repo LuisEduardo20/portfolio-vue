@@ -52,3 +52,4 @@ button:focus-visible,a:focus-visible{outline:3px solid #4C8DF2;outline-offset:3p
 .lp-root header{gap:12px!important}
 .lp-root header nav{gap:14px 18px!important}
 }
+.lp-modal{overscroll-behavior:contain}

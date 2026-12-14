@@ -234,7 +234,7 @@ luis.eduardo</a>
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { BONUS, EXTRA, FILTERS, PROJECTS, TRACKS, UI_PT } from '/src/content/home.js'
 import { BONUS_EN, EXTRA_EN, FILTER_LABELS_EN, PROJECTS_EN, TRACKS_EN, UI_EN } from '/src/content/home.en.js'
 
@@ -349,9 +349,37 @@ const _onKey = (e) => {
     contactOpen.value = false
   }
 }
+// Trava o scroll da página enquanto um modal está aberto (inclusive touch no iOS),
+// para o scroll interno do modal não "vazar" para o conteúdo de fundo.
+let _lockedY = 0
+const _lockScroll = (on) => {
+  const b = document.body
+  if (on) {
+    _lockedY = window.scrollY
+    const gap = window.innerWidth - document.documentElement.clientWidth
+    b.style.position = 'fixed'
+    b.style.top = `-${_lockedY}px`
+    b.style.left = '0'
+    b.style.right = '0'
+    b.style.paddingRight = gap > 0 ? `${gap}px` : ''
+  } else {
+    b.style.position = ''
+    b.style.top = ''
+    b.style.left = ''
+    b.style.right = ''
+    b.style.paddingRight = ''
+    window.scrollTo({ top: _lockedY, behavior: 'instant' })
+  }
+}
+const anyModalOpen = computed(() => selIdx.value !== null || selPIdx.value !== null || contactOpen.value)
+watch(anyModalOpen, _lockScroll)
+
 onMounted(() => {
   document.documentElement.lang = lang.value === 'en' ? 'en' : 'pt-BR'
   window.addEventListener('keydown', _onKey)
 })
-onBeforeUnmount(() => window.removeEventListener('keydown', _onKey))
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', _onKey)
+  if (anyModalOpen.value) _lockScroll(false)
+})
 </script>
