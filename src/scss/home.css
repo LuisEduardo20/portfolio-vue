@@ -41,6 +41,12 @@ button:focus-visible,a:focus-visible{outline:3px solid #4C8DF2;outline-offset:3p
 @media (max-width:700px){
 .lp-pad{padding-left:20px!important;padding-right:20px!important}
 .lp-h2{font-size:38px!important}
+.lp-h2s{font-size:30px!important}
+.lp-feat{grid-template-columns:1fr!important;gap:22px!important;padding:18px!important;box-shadow:6px 6px 0 #2AC38B!important}
+.lp-feat .scene{max-width:260px;justify-self:center}
+.lp-feat-title{font-size:34px!important}
+.lp-single{grid-template-columns:72px minmax(0,1fr)!important;gap:14px!important;padding:12px!important}
+.lp-single>button,.lp-single>button img{width:72px!important;height:72px!important}
 .lp-root section[id]{scroll-margin-top:8px}
 .lp-track{grid-template-columns:1fr!important;gap:10px!important;padding:18px 10px!important}
 .lp-track>span:last-child{align-items:flex-start!important}

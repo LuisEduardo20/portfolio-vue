@@ -47,14 +47,18 @@ luis.eduardo</a>
 </div>
 
 <section id="faixas" style="background: #0E1B2B; color: #E6EAED; padding: 72px 0 88px">
-<div class="lp-pad" style="max-width: 1280px; margin: 0 auto; padding: 0 40px; display: flex; flex-direction: column; gap: 36px">
+<div class="lp-pad" style="max-width: 1280px; margin: 0 auto; padding: 0 40px; display: flex; flex-direction: column; gap: 32px">
 <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
 <div><p style="margin: 0 0 8px; font-family: 'JetBrains Mono', monospace; font-size: 14px; color: #2AC38B">{{ ui.expKicker }}</p>
 <h2 class="lp-h2" style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 64px; line-height: 1; letter-spacing: -0.02em">{{ ui.expTitle }}</h2></div>
-<p style="margin: 0; font-family: 'Caveat', cursive; font-size: 28px; color: #2AC38B">{{ ui.expHint }}</p>
+<ul :aria-label="ui.ariaStats" style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 12px">
+<template v-for="(st, sti) in stats" :key="sti"><li style="border: 2px solid #33414F; border-radius: 16px; padding: 10px 18px; display: flex; align-items: baseline; gap: 10px"><strong style="font-family: 'Bricolage Grotesque', sans-serif; font-size: 28px; color: #2AC38B">{{st.v}}</strong><span style="font-size: 15px; color: #B4C0CC">{{st.l}}</span></li></template>
+</ul>
 </div>
-<div :class="alt ? 'pb' : 'pa'" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 40px; align-items: start">
-<div class="scene" role="img" :aria-label="ui.ariaRoom" style="position: relative; width: 100%; max-width: 420px; aspect-ratio: 864 / 1152; border-radius: 28px; overflow: hidden; border: 3px solid #E6EAED; box-shadow: 8px 8px 0 #000">
+<div :class="alt ? 'pb' : 'pa'" style="display: flex; flex-direction: column; gap: 20px">
+<template v-if="featured">
+<article class="lp-feat" style="display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 36px; align-items: center; background: #E6EAED; color: #0E1B2B; border: 3px solid #E6EAED; border-radius: 28px; box-shadow: 10px 10px 0 #2AC38B; padding: 28px">
+<div class="scene" role="img" :aria-label="ui.ariaRoom" style="position: relative; width: 100%; aspect-ratio: 864 / 1152; border-radius: 20px; overflow: hidden; border: 3px solid #0E1B2B">
 <img src="/images/home/quarto.webp" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block">
 <div aria-hidden="true" style="position: absolute; left: 66.5%; top: 66%; width: 19.7%; aspect-ratio: 1 / 1; transform: scaleY(.29); pointer-events: none">
 <svg class="dspin" viewBox="0 0 100 100" style="width: 100%; height: 100%; display: block; mix-blend-mode: screen"><path d="M50 4a46 46 0 0 1 40 23" stroke="#FFFFFF" stroke-opacity=".7" stroke-width="6" fill="none" stroke-linecap="round"></path><path d="M50 96a46 46 0 0 1-40-23" stroke="#FFFFFF" stroke-opacity=".55" stroke-width="5" fill="none" stroke-linecap="round"></path><path d="M50 18a32 32 0 0 1 26 14" stroke="#FFFFFF" stroke-opacity=".3" stroke-width="3" fill="none" stroke-linecap="round"></path><circle cx="60" cy="50" r="3.5" fill="#0E1B2B" fill-opacity=".55"></circle></svg>
@@ -64,48 +68,51 @@ luis.eduardo</a>
 <span class="note n3" aria-hidden="true" style="position: absolute; left: 86%; top: 62%; font-size: 28px; color: #1A5FC2">♪</span>
 <span class="stm" aria-hidden="true" style="position: absolute; left: 48%; top: 67%; width: 6px; height: 34px; border-radius: 6px; background: rgba(255,255,255,.7)"></span>
 <span class="stm s2" aria-hidden="true" style="position: absolute; left: 33%; top: 69%; width: 6px; height: 28px; border-radius: 6px; background: rgba(255,255,255,.6)"></span>
-<span class="nowp" style="position: absolute; left: 14px; top: 14px; font-family: 'JetBrains Mono', monospace; font-size: 12px; background: #2AC38B; color: #0E1B2B; padding: 6px 10px; border-radius: 999px; border: 2px solid #0E1B2B">{{ ui.nowA }}</span>
 </div>
-<div style="display: flex; flex-direction: column; gap: 16px">
-<ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border-top: 1px solid #33414F">
-<template v-for="(t, ti) in tracks" :key="ti">
-<li class="tin" :style="`animation-delay: ${t.delay}`"><button class="track lp-track" type="button" @click="selIdx = ti" :aria-label="`${ui.seeDetails}: ${t.role} · ${t.place}`" style="width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid #33414F; color: inherit; font: inherit; cursor: pointer; display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 24px; align-items: center; padding: 24px 16px; border-radius: 12px; transition: background .2s">
-<span style="font-family: 'JetBrains Mono', monospace; font-size: 20px; color: #2AC38B">{{t.n}}</span>
-<div style="display: flex; flex-direction: column; gap: 8px; min-width: 0">
-<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px"><strong style="font-family: 'Bricolage Grotesque', sans-serif; font-size: 28px; font-weight: 700">{{ t.role }}</strong><span style="font-size: 18px; color: #B4C0CC">{{t.place}}</span></div>
-<div style="display: flex; flex-wrap: wrap; gap: 8px"><template v-for="(tag, tagi) in t.tags" :key="tagi"><span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; padding: 4px 10px; border: 1.5px solid #5A6878; border-radius: 999px; color: #D3DAE1">{{tag}}</span></template></div>
+<div class="tin" :style="`animation-delay: ${featured.delay}; display: flex; flex-direction: column; gap: 14px; min-width: 0`">
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center"><span class="nowp" style="font-family: 'JetBrains Mono', monospace; font-size: 13px; background: #2AC38B; color: #0E1B2B; padding: 5px 12px; border-radius: 999px; border: 2px solid #0E1B2B">{{ ui.latestTrack }}</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 14px; color: #33414F">{{ ui.track }} {{featured.n}} · {{featured.period}} · {{featured.dur}}</span></div>
+<h3 class="lp-feat-title" style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 52px; line-height: 1; letter-spacing: -0.02em">{{featured.role}}</h3>
+<p style="margin: 0; font-size: 22px; color: #1A5FC2; font-weight: 700">{{featured.placeFull}}</p>
+<p style="margin: 0; font-size: 17px; line-height: 1.65; color: #33414F">{{featured.desc}}</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><template v-for="(tag, tagi) in featured.allTags" :key="tagi"><span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; padding: 4px 10px; border: 1.5px solid #5A6878; border-radius: 999px; color: #33414F">{{tag}}</span></template></div>
 </div>
-<span style="display: flex; flex-direction: column; align-items: flex-end; gap: 6px; font-family: 'JetBrains Mono', monospace; font-size: 15px; color: #B4C0CC; white-space: nowrap">{{t.period}}<span style="font-size: 13px; color: #2AC38B">{{ ui.seeSleeve }}</span></span>
-</button></li>
+</article>
+</template>
+<ol style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 20px">
+<template v-for="(t, ti) in olderTracks" :key="ti">
+<li class="tin" :style="`animation-delay: ${t.delay}; background: #16273D; border: 2px solid #33414F; border-radius: 22px; padding: 24px; display: flex; flex-direction: column; gap: 12px`">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px"><span style="font-family: 'JetBrains Mono', monospace; font-size: 18px; color: #2AC38B">{{t.n}}</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #B4C0CC">{{t.period}}</span></div>
+<h3 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 26px; font-weight: 700; line-height: 1.1">{{t.role}}</h3>
+<p style="margin: 0; font-size: 17px; color: #B4C0CC">{{t.placeFull}} · <span style="color: #2AC38B; white-space: nowrap">{{t.dur}}</span></p>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #D3DAE1">{{t.desc}}</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 4px"><template v-for="(tag, tagi) in t.tags" :key="tagi"><span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; padding: 4px 10px; border: 1.5px solid #5A6878; border-radius: 999px; color: #D3DAE1">{{tag}}</span></template></div>
+</li>
 </template>
 </ol>
 <button type="button" @click="alt = !alt" style="align-self: flex-start; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 2px solid #2AC38B; background: none; color: #2AC38B; font: 700 15px 'DM Sans', sans-serif; cursor: pointer">{{ ui.replay }}</button>
 </div>
 </div>
-</div>
 </section>
 
-<section id="singles" class="lp-pad" style="max-width: 1280px; margin: 0 auto; padding: 96px 40px 0; display: flex; flex-direction: column; gap: 40px">
+<section id="singles" class="lp-pad" style="max-width: 1280px; margin: 0 auto; padding: 80px 40px 0; display: flex; flex-direction: column; gap: 28px">
 <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
 <div><p style="margin: 0 0 8px; font-family: 'JetBrains Mono', monospace; font-size: 14px; color: #1A5FC2">{{ ui.sgKicker }}</p>
-<h2 class="lp-h2" style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 64px; line-height: 1; letter-spacing: -0.02em">{{ ui.sgTitle }}</h2></div>
+<h2 class="lp-h2s" style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 40px; line-height: 1; letter-spacing: -0.02em">{{ ui.sgTitle }}</h2></div>
 <div role="tablist" :aria-label="ui.ariaFilter" style="display: flex; flex-wrap: wrap; gap: 8px">
-<template v-for="(f, fi) in filters" :key="fi"><button type="button" role="tab" :aria-selected="f.on" @click="cat = f.key" :style="`min-height: 44px; padding: 0 18px; border-radius: 999px; border: 2.5px solid #0E1B2B; background: ${f.bg}; color: #0E1B2B; font: 700 15px 'DM Sans', sans-serif; cursor: pointer`">{{f.label}}</button></template>
+<template v-for="(f, fi) in filters" :key="fi"><button type="button" role="tab" :aria-selected="f.on" @click="cat = f.key" :style="`min-height: 40px; padding: 0 16px; border-radius: 999px; border: 2px solid #0E1B2B; background: ${f.bg}; color: #0E1B2B; font: 700 14px 'DM Sans', sans-serif; cursor: pointer`">{{f.label}}</button></template>
 </div>
 </div>
-<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 36px">
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 480px), 1fr)); gap: 16px">
 <template v-for="(pj, pji) in projects" :key="pji">
-<article class="single" style="display: flex; flex-direction: column; gap: 14px">
-<button type="button" @click="selPIdx = pj.idx" :aria-label="`${ui.seeDetails}: ${pj.title}`" style="position: relative; aspect-ratio: 1 / 1; padding: 0; border: 0; background: none; cursor: pointer; display: block; width: 100%">
-<div class="disc" aria-hidden="true" style="position: absolute; top: 4%; right: 4%; width: 92%; height: 92%; border-radius: 999px; background: repeating-radial-gradient(circle, #0E1B2B 0 3px, #16273D 3px 6px); display: flex; align-items: center; justify-content: center; transition: transform .4s"><div style="width: 30%; height: 30%; border-radius: 999px; background: #4C8DF2"></div></div>
-<img :src="pj.img" :alt="`${ui.cover} ${pj.title}`" style="position: relative; width: 100%; height: 100%; object-fit: cover; border: 3px solid #0E1B2B; border-radius: 16px; box-shadow: 6px 6px 0 #0E1B2B; display: block">
+<article class="single lp-single" style="display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 18px; align-items: start; padding: 16px; border: 2px solid #9FB0C2; border-radius: 18px">
+<button type="button" @click="selPIdx = pj.idx" :aria-label="`${ui.seeDetails}: ${pj.title}`" style="padding: 0; border: 0; background: none; cursor: pointer; display: block; width: 96px; height: 96px">
+<img :src="pj.img" :alt="`${ui.cover} ${pj.title}`" style="width: 96px; height: 96px; object-fit: cover; border: 2px solid #0E1B2B; border-radius: 12px; display: block">
 </button>
-<div style="display: flex; flex-direction: column; gap: 6px">
-<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #33414F">{{pj.cat}}</span>
-<strong style="font-family: 'Bricolage Grotesque', sans-serif; font-size: 26px">{{pj.title}}</strong>
-<span style="font-size: 15px; line-height: 1.5; color: #33414F">{{pj.desc}}</span>
-<div style="display: flex; flex-wrap: wrap; gap: 6px; padding-top: 4px"><template v-for="(tg, tgi) in pj.tags" :key="tgi"><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 3px 10px; border: 1.5px solid #5A6878; border-radius: 999px">{{tg}}</span></template></div>
-<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center"><button type="button" @click="selPIdx = pj.idx" style="margin-top: 6px; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 2.5px solid #0E1B2B; background: #4C8DF2; color: #0E1B2B; font: 700 15px 'DM Sans', sans-serif; cursor: pointer">{{ ui.seeSleeveBtn }}</button><template v-if="pj.hasLink"><a :href="pj.href" style="align-self: flex-start; margin-top: 6px; display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; background: #0E1B2B; color: #E6EAED; font-weight: 700; text-decoration: none" target="_blank" rel="noopener noreferrer">{{ ui.listen }}</a></template><template v-if="pj.noLink"><span style="align-self: flex-start; margin-top: 6px; font-family: 'JetBrains Mono', monospace; font-size: 13px; padding: 8px 14px; border: 2px dashed #5A6878; border-radius: 999px">{{ ui.demoSoon }}</span></template></div>
+<div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #33414F">{{pj.cat}}</span>
+<strong style="font-family: 'Bricolage Grotesque', sans-serif; font-size: 21px">{{pj.title}}</strong>
+<span style="font-size: 14px; line-height: 1.5; color: #33414F; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">{{pj.desc}}</span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding-top: 6px"><button type="button" @click="selPIdx = pj.idx" style="min-height: 36px; padding: 0 14px; border-radius: 999px; border: 2px solid #0E1B2B; background: none; color: #0E1B2B; font: 700 14px 'DM Sans', sans-serif; cursor: pointer">{{ ui.seeSleeveBtn }}</button><template v-if="pj.hasLink"><a :href="pj.href" style="display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 999px; color: #1A5FC2; font-weight: 700; font-size: 14px; text-decoration: none" target="_blank" rel="noopener noreferrer">{{ ui.listen }}</a></template><template v-if="pj.noLink"><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 6px 12px; border: 2px dashed #5A6878; border-radius: 999px">{{ ui.demoSoon }}</span></template></div>
 </div>
 </article>
 </template>
@@ -151,29 +158,6 @@ luis.eduardo</a>
 </div>
 </section>
 
-<template v-if="sel">
-<div style="position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 24px">
-<button type="button" :aria-label="ui.close" @click="selIdx = null" style="position: absolute; inset: 0; background: rgba(8,20,30,.72); border: 0; cursor: pointer"></button>
-<div role="dialog" aria-modal="true" :aria-label="ui.ariaExp" class="pop lp-modal" style="position: relative; width: min(720px, 100%); max-height: 86vh; overflow: auto; background: #E6EAED; color: #0E1B2B; border: 3px solid #0E1B2B; border-radius: 28px; box-shadow: 10px 10px 0 #4C8DF2; display: flex; flex-direction: column">
-<div style="background: #0E1B2B; color: #E6EAED; padding: 28px 28px 24px; display: flex; gap: 20px; align-items: center">
-<svg class="spin" width="72" height="72" viewBox="0 0 72 72" aria-hidden="true" style="flex: none"><circle cx="36" cy="36" r="35" fill="#16273D"></circle><circle cx="36" cy="36" r="26" fill="none" stroke="#33414F" stroke-width="2"></circle><circle cx="36" cy="36" r="13" fill="#4C8DF2"></circle><circle cx="36" cy="36" r="2.5" fill="#E6EAED"></circle></svg>
-<div style="display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1">
-<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #2AC38B">{{ ui.track }} {{sel.n}} · {{sel.period}}</span>
-<strong style="font-family: 'Bricolage Grotesque', sans-serif; font-size: 32px; line-height: 1.05">{{sel.role}}</strong>
-<span style="font-size: 17px; color: #B4C0CC">{{sel.placeFull}}</span>
-</div>
-<button type="button" :aria-label="ui.closeDetails" @click="selIdx = null" style="flex: none; width: 44px; height: 44px; border-radius: 999px; border: 2px solid #E6EAED; background: none; color: #E6EAED; font-size: 22px; cursor: pointer">×</button>
-</div>
-<div style="padding: 28px; display: flex; flex-direction: column; gap: 20px">
-<div style="display: flex; flex-direction: column; gap: 8px"><span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #1A5FC2">{{ ui.mSleeve }}</span>
-<p style="margin: 0; font-size: 17px; line-height: 1.65; color: #33414F">{{sel.desc}}</p></div>
-<div style="display: flex; flex-direction: column; gap: 10px"><span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #1A5FC2">{{ ui.mTools }}</span>
-<div style="display: flex; flex-wrap: wrap; gap: 8px"><template v-for="(tag, tagi) in sel.allTags" :key="tagi"><span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; padding: 5px 12px; border: 2px solid #0E1B2B; border-radius: 999px; background: #D3DAE1">{{tag}}</span></template></div></div>
-<p style="margin: 0; font-family: 'Caveat', cursive; font-size: 24px; color: #1A5FC2">{{ ui.mHint }}</p>
-</div>
-</div>
-</div>
-</template>
 <template v-if="selP">
 <div style="position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 24px">
 <button type="button" :aria-label="ui.close" @click="selPIdx = null" style="position: absolute; inset: 0; background: rgba(8,20,30,.72); border: 0; cursor: pointer"></button>
@@ -249,7 +233,6 @@ const _initialLang = () => {
 const lang = ref(_initialLang())
 const cat = ref('all')
 const alt = ref(false)
-const selIdx = ref(null)
 const selPIdx = ref(null)
 
 // Contact form (Web3Forms, free tier). The public access key is set in .env as VITE_WEB3FORMS_KEY.
@@ -325,7 +308,32 @@ const projects = computed(() =>
   allProjects.value.filter((p) => cat.value === 'all' || p.key === cat.value).map((p) => ({ ...p, noLink: !p.hasLink }))
 )
 const noProjects = computed(() => !PROJECTS.some((p) => cat.value === 'all' || p.key === cat.value))
-const sel = computed(() => (selIdx.value === null ? null : tracks.value[selIdx.value]))
+const _months = (period) => {
+  const [a, b] = period.split('—').map((s) => s.trim().split('.').map(Number))
+  return (b[0] - a[0]) * 12 + (b[1] - a[1])
+}
+const _dur = (m) => {
+  const y = Math.floor(m / 12)
+  const r = m % 12
+  const yl = isEn.value ? (y === 1 ? 'year' : 'years') : y === 1 ? 'ano' : 'anos'
+  const ml = isEn.value ? (r === 1 ? 'month' : 'months') : r === 1 ? 'mês' : 'meses'
+  if (!y) return `${r} ${ml}`
+  if (!r) return `${y} ${yl}`
+  return `${y} ${yl} ${isEn.value ? 'and' : 'e'} ${r} ${ml}`
+}
+const tracksD = computed(() => tracks.value.map((t) => ({ ...t, dur: _dur(_months(t.period)) })))
+const featured = computed(() => tracksD.value[0] || null)
+const olderTracks = computed(() => tracksD.value.slice(1))
+const stats = computed(() => {
+  const periods = TRACKS.map((t) => t.period)
+  const first = periods[periods.length - 1].split('—')[0].trim()
+  const last = periods[0].split('—')[1].trim()
+  const years = Math.floor(_months(`${first} — ${last}`) / 12)
+  return [
+    { v: `${years}+`, l: ui.value.statYears },
+    { v: String(TRACKS.length), l: ui.value.statCompanies },
+  ]
+})
 const selP = computed(() => {
   if (selPIdx.value === null) return null
   const p = allProjects.value[selPIdx.value]
@@ -344,7 +352,6 @@ const setLang = (l) => {
 
 const _onKey = (e) => {
   if (e.key === 'Escape') {
-    selIdx.value = null
     selPIdx.value = null
     contactOpen.value = false
   }
@@ -371,7 +378,7 @@ const _lockScroll = (on) => {
     window.scrollTo({ top: _lockedY, behavior: 'instant' })
   }
 }
-const anyModalOpen = computed(() => selIdx.value !== null || selPIdx.value !== null || contactOpen.value)
+const anyModalOpen = computed(() => selPIdx.value !== null || contactOpen.value)
 watch(anyModalOpen, _lockScroll)
 
 onMounted(() => {
