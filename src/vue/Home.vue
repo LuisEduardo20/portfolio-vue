@@ -122,8 +122,8 @@ luis.eduardo</a>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 24px">
 <template v-for="(b, bi) in bonus" :key="bi">
 <article class="bcard" :style="`background: #D3DAE1; border: 3px solid #0E1B2B; border-radius: 24px; box-shadow: 6px 6px 0 #0E1B2B; padding: 18px 18px 22px; display: flex; flex-direction: column; gap: 10px; transform: rotate(${b.r}); transition: transform .25s`">
-<div style="height: 220px; background: #E6EAED; border-radius: 16px; overflow: hidden">
-<img :class="b.anim" :src="b.img" :alt="b.alt" :style="`width: 100%; height: 100%; object-fit: ${b.fit}; object-position: center 35%; display: block`"></div>
+<div style="aspect-ratio: 4 / 3; background: #E6EAED; border-radius: 16px; overflow: hidden">
+<img :class="b.anim" :src="b.img" :alt="b.alt" :style="`width: 100%; height: 100%; object-fit: ${b.fit}; object-position: ${b.pos || 'center'}; transform-origin: ${b.pos || 'center'}; display: block`"></div>
 <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #33414F">{{ ui.bonus }} {{b.n}}</span>
 <strong style="font-family: 'Bricolage Grotesque', sans-serif; font-size: 24px; line-height: 1.1">{{b.t}}</strong>
 <span style="font-size: 15px; line-height: 1.5; color: #33414F">{{b.d}}</span>

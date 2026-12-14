@@ -9,10 +9,10 @@ export const PROJECTS = [
     ]
 
 export const BONUS = [
-        { n: '01', t: 'Baterista', d: 'A música me ensinou constância e perseverança. Numa banda, ninguém brilha sozinho: aprendi a trabalhar junto por um objetivo e a me adaptar a públicos e ambientes diferentes.', img: '/images/home/bonus-bateria.webp', alt: 'Luis tocando bateria num palco diante de um estádio lotado', anim: 'kb', fit: 'cover', r: '-2deg' },
-        { n: '02', t: 'Garçom', d: 'No salão cheio, sempre tem algo a fazer. Ganhei agilidade, iniciativa e desenvoltura pra conversar com gente de todo tipo.', img: '/images/home/bonus-garcom.webp', alt: 'Luis como garçom servindo drinks numa festa', anim: 'kb', fit: 'cover', r: '-1deg' },
-        { n: '03', t: 'Entregas e corridas', d: 'Usar aplicativos o dia inteiro, na rua, afiou meu olhar pra usabilidade. Hoje levo esse olhar de usuário pra cada tela que desenvolvo.', img: '/images/home/bonus-entregas.webp', alt: 'Luis de capacete pilotando a moto com uma passageira na garupa, com a cidade ao fundo', anim: 'kb', fit: 'cover', r: '2deg' },
-        { n: '04', t: 'Vendedor', d: 'Entender a dor do cliente e mostrar o que ele ainda não sabe que precisa. É a chave de qualquer negócio, e de qualquer produto.', img: '/images/home/bonus-vendedor.webp', alt: 'Luis como vendedor num mercado de produtos da fazenda, segurando uma bandeja de ovos', anim: 'kb', fit: 'cover', r: '-1.5deg' }
+        { n: '01', t: 'Baterista', d: 'A música me ensinou constância e perseverança. Numa banda, ninguém brilha sozinho: aprendi a trabalhar junto por um objetivo e a me adaptar a públicos e ambientes diferentes.', img: '/images/home/bonus-bateria.webp', alt: 'Luis tocando bateria num palco diante de um estádio lotado', anim: 'kb', fit: 'cover', pos: '40% 30%', r: '-2deg' },
+        { n: '02', t: 'Garçom', d: 'No salão cheio, sempre tem algo a fazer. Ganhei agilidade, iniciativa e desenvoltura pra conversar com gente de todo tipo.', img: '/images/home/bonus-garcom.webp', alt: 'Luis como garçom servindo drinks numa festa', anim: 'kb', fit: 'cover', pos: 'center 8%', r: '-1deg' },
+        { n: '03', t: 'Entregas e corridas', d: 'Usar aplicativos o dia inteiro, na rua, afiou meu olhar pra usabilidade. Hoje levo esse olhar de usuário pra cada tela que desenvolvo.', img: '/images/home/bonus-entregas.webp', alt: 'Luis de capacete pilotando a moto com uma passageira na garupa, com a cidade ao fundo', anim: 'kb', fit: 'cover', pos: 'center', r: '2deg' },
+        { n: '04', t: 'Vendedor', d: 'Entender a dor do cliente e mostrar o que ele ainda não sabe que precisa. É a chave de qualquer negócio, e de qualquer produto.', img: '/images/home/bonus-vendedor.webp', alt: 'Luis como vendedor num mercado de produtos da fazenda, segurando uma bandeja de ovos', anim: 'kb', fit: 'cover', pos: 'center 8%', r: '-1.5deg' }
       ]
 
 export const TRACKS = [
