@@ -164,7 +164,7 @@ export const UI_EN = {
   bonus: 'BONUS',
   ariaNav: 'Main',
   ariaHero:
-    'Pop art illustration of Luis riding his black Yamaha Lander on a road, with Amora the cat on the back, Luna the dog flying with a halo and little wings, and a spinning vinyl record',
+    'Pop art illustration of Luis riding his black Yamaha Lander on a road, with Amora the cat on the back, Luna the dog flying with a halo and little wings, and a big vinyl record in the background',
   ariaRoom:
     'Luis as a barista, in his room with the setup (AgendaAqui on the laptop, VS Code on one monitor and Claude on the other) and the coffee counter, with Amora the cat lying on his head and the Side A record spinning on the turntable',
   ariaFilter: 'Filter projects',

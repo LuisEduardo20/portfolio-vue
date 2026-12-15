@@ -84,7 +84,7 @@ export const UI_PT = {
   "single": "SINGLE",
   "bonus": "BÔNUS",
   "ariaNav": "Principal",
-  "ariaHero": "Ilustração em estilo pop art do Luis pilotando sua Yamaha Lander preta numa estrada, com a gata Amora na garupa, a cachorrinha Luna voando com auréola e asinhas e um disco de vinil girando",
+  "ariaHero": "Ilustração em estilo pop art do Luis pilotando sua Yamaha Lander preta numa estrada, com a gata Amora na garupa, a cachorrinha Luna voando com auréola e asinhas e um grande disco de vinil ao fundo",
   "ariaRoom": "Luis de barista, no quarto com o setup (AgendaAqui no notebook, VS Code num monitor e Claude no outro) e o balcão de café, com a gata Amora deitada na cabeça e o disco Lado A girando na vitrola",
   "ariaFilter": "Filtrar projetos",
   "ariaExp": "Detalhes da experiência",
