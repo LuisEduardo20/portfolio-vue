@@ -25,6 +25,23 @@ export const TRACKS = [
 export const FILTERS = [['all', 'Todos'], ['products', 'Produtos'], ['games', 'Jogos'], ['utilities', 'Utilidades'], ['landing-pages', 'Landing pages']]
 
 export const UI_PT = {
+  "cnSkip": "Prosseguir →",
+  "cnPlay": "▶ Tocar sozinho",
+  "cnPause": "❚❚ Pausar",
+  "cnHintPlay": "Role ou segure por 1 segundo para assumir o controle",
+  "cnHintHand": "Você está no controle: role para continuar",
+  "cnSound": "Som das cenas",
+  "cnSoundOn": "Som ligado",
+  "cnSoundOff": "Ativar som",
+  "cnDrag": "arraste o disco",
+  "cnVinylLead": "Cada faixa do disco é uma empresa, e a largura dela é o tempo que passei lá. Assista à chegada ou role a página para colocar o disco pra tocar.",
+  "cnAriaVinyl": "Luis chega de moto com a gata Amora, desce, pega o disco de vinil e o coloca no toca-discos. Depois, a agulha acompanha a experiência que está sendo lida.",
+  "cnEndA": "Fim do lado A",
+  "cnEndLead": "O disco vira para o lado B. Antes, uma pausa pro café.",
+  "cnCoffeeKicker": "PAUSA ENTRE OS LADOS DO DISCO",
+  "cnCoffeeLines": ["Antes do lado B, um café.", "Coado na hora, sem pressa.", "Primeiro gole, óculos embaçados.", "Agora sim, de volta ao código."],
+  "cnAriaCoffee": "Luis passa um café coado com a gata Amora na cabeça, toma um gole e vai para o computador. A câmera entra no monitor, que mostra os projetos pessoais.",
+  "cnTapAria": "Toque para animar",
   "cfDialog": "Formulário de contato",
   "cfFormTitle": "Vamos conversar",
   "cfName": "SEU NOME",

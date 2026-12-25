@@ -59,3 +59,9 @@ button:focus-visible,a:focus-visible{outline:3px solid #4C8DF2;outline-offset:3p
 .lp-root header nav{gap:14px 18px!important}
 }
 .lp-modal{overscroll-behavior:contain}
+
+/* topo do site que aparece dentro do monitor, na cena do café */
+.mini{max-width:1280px;margin:0 auto;padding:22px 40px 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px;font-weight:500}
+.mini strong{display:flex;align-items:center;gap:10px;margin-right:auto;font:800 22px 'Bricolage Grotesque',sans-serif}
+.mini .aqui{border-bottom:3px solid #2AC38B}
+@media (max-width:700px){.mini{padding-top:14px;gap:6px 18px;font-size:14px}.mini strong{width:100%;font-size:18px}}

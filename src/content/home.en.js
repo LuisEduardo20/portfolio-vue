@@ -103,6 +103,23 @@ export const PROJECTS_EN = [
 export const FILTER_LABELS_EN = ['All', 'Products', 'Games', 'Utilities', 'Landing pages']
 
 export const UI_EN = {
+  cnSkip: 'Skip ahead →',
+  cnPlay: '▶ Autoplay',
+  cnPause: '❚❚ Pause',
+  cnHintPlay: 'Scroll or hold for 1 second to take control',
+  cnHintHand: 'You are in control: scroll to continue',
+  cnSound: 'Scene sound',
+  cnSoundOn: 'Sound on',
+  cnSoundOff: 'Turn sound on',
+  cnDrag: 'drag the record',
+  cnVinylLead: 'Each track on the record is a company, and its width is the time I spent there. Watch the arrival or scroll to put the record on.',
+  cnAriaVinyl: 'Luis arrives on his motorcycle with Amora the cat, gets off, grabs the vinyl record and places it on the turntable. Then the needle follows the experience being read.',
+  cnEndA: 'End of side A',
+  cnEndLead: 'The record flips to side B. First, a coffee break.',
+  cnCoffeeKicker: 'BREAK BETWEEN SIDES',
+  cnCoffeeLines: ['Before side B, a coffee.', 'Freshly brewed, no rush.', 'First sip, foggy glasses.', 'Now, back to the code.'],
+  cnAriaCoffee: 'Luis brews a pour-over coffee with Amora the cat on his head, takes a sip and goes to his computer. The camera enters the monitor, which shows his personal projects.',
+  cnTapAria: 'Tap to animate',
   cfDialog: "Contact form",
   cfFormTitle: "Let’s talk",
   cfName: "YOUR NAME",

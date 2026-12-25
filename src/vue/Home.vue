@@ -1,12 +1,12 @@
 <template>
-<div  style="font-family: 'DM Sans', sans-serif; color: #0E1B2B; background: #E6EAED; overflow: hidden">
+<div  style="font-family: 'DM Sans', sans-serif; color: #0E1B2B; background: #E6EAED; overflow: clip">
 
 <header class="lp-pad" style="max-width: 1280px; margin: 0 auto; padding: 24px 40px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between">
-<a href="#topo" style="display: flex; align-items: center; gap: 10px; text-decoration: none; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 22px" target="_blank" rel="noopener noreferrer">
+<a href="#topo" style="display: flex; align-items: center; gap: 10px; text-decoration: none; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 22px" @click.prevent="vaiPara('topo')">
 <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" fill="#0E1B2B"></circle><circle cx="18" cy="18" r="11" fill="none" stroke="#33414F" stroke-width="1.5"></circle><circle cx="18" cy="18" r="6" fill="#4C8DF2"></circle><circle cx="18" cy="18" r="1.6" fill="#E6EAED"></circle></svg>
 luis.eduardo</a>
 <nav :aria-label="ui.ariaNav" style="display: flex; flex-wrap: wrap; gap: 28px; font-weight: 500; font-size: 16px">
-<a href="#faixas" style="text-decoration: none" target="_blank" rel="noopener noreferrer">{{ ui.navFaixas }}</a><a href="#singles" style="text-decoration: none" target="_blank" rel="noopener noreferrer">{{ ui.navSingles }}</a><a href="#cafe" style="text-decoration: none" target="_blank" rel="noopener noreferrer">{{ ui.navContato }}</a>
+<a href="#faixas" style="text-decoration: none" @click.prevent="vaiPara('faixas')">{{ ui.navFaixas }}</a><a href="#singles" style="text-decoration: none" @click.prevent="vaiPara('singles')">{{ ui.navSingles }}</a><a href="#cafe" style="text-decoration: none" @click.prevent="vaiPara('cafe')">{{ ui.navContato }}</a>
 <span role="group" aria-label="Idioma / Language" style="display: inline-flex; border: 2px solid #0E1B2B; border-radius: 999px; overflow: hidden; font-family: 'JetBrains Mono', monospace; font-size: 13px">
 <button type="button" :aria-pressed="lang === 'pt'" @click="setLang('pt')" :style="`border: 0; padding: 4px 12px; cursor: pointer; font: inherit; background: ${lang === 'pt' ? '#0E1B2B' : 'transparent'}; color: ${lang === 'pt' ? '#E6EAED' : '#0E1B2B'}`">PT</button>
 <button type="button" :aria-pressed="lang === 'en'" @click="setLang('en')" :style="`border: 0; padding: 4px 12px; cursor: pointer; font: inherit; background: ${lang === 'en' ? '#0E1B2B' : 'transparent'}; color: ${lang === 'en' ? '#E6EAED' : '#0E1B2B'}`">EN</button>
@@ -23,9 +23,9 @@ luis.eduardo</a>
 <p style="margin: 0; font-family: 'Caveat', cursive; font-size: 32px; color: #1A5FC2; transform: rotate(-2deg)">{{ ui.tagline }}</p>
 <p style="margin: 0; font-size: 19px; line-height: 1.6; max-width: 34em; color: #33414F">{{ ui.intro }}</p>
 <div style="display: flex; flex-wrap: wrap; gap: 14px; padding-top: 8px">
-<a class="btn" href="#faixas" style="display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 26px; border-radius: 999px; background: #4C8DF2; color: #0E1B2B; font-weight: 700; font-size: 17px; text-decoration: none; border: 2.5px solid #0E1B2B; box-shadow: 4px 4px 0 #0E1B2B; transition: transform .2s" target="_blank" rel="noopener noreferrer">
+<a class="btn" href="#faixas" style="display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 26px; border-radius: 999px; background: #4C8DF2; color: #0E1B2B; font-weight: 700; font-size: 17px; text-decoration: none; border: 2.5px solid #0E1B2B; box-shadow: 4px 4px 0 #0E1B2B; transition: transform .2s" @click.prevent="vaiPara('faixas')">
 <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="#0E1B2B"></path></svg>{{ ui.ctaListen }}</a>
-<a class="btn" href="#cafe" style="display: inline-flex; align-items: center; min-height: 52px; padding: 0 26px; border-radius: 999px; background: #E6EAED; color: #0E1B2B; font-weight: 700; font-size: 17px; text-decoration: none; border: 2.5px solid #0E1B2B; transition: transform .2s" target="_blank" rel="noopener noreferrer">{{ ui.ctaCafe }}</a>
+<a class="btn" href="#cafe" style="display: inline-flex; align-items: center; min-height: 52px; padding: 0 26px; border-radius: 999px; background: #E6EAED; color: #0E1B2B; font-weight: 700; font-size: 17px; text-decoration: none; border: 2.5px solid #0E1B2B; transition: transform .2s" @click.prevent="vaiPara('cafe')">{{ ui.ctaCafe }}</a>
 </div>
 </div>
 
@@ -48,58 +48,17 @@ luis.eduardo</a>
 </div>
 </div>
 
-<section id="faixas" style="background: #0E1B2B; color: #E6EAED; padding: 72px 0 88px">
-<div class="lp-pad" style="max-width: 1280px; margin: 0 auto; padding: 0 40px; display: flex; flex-direction: column; gap: 32px">
-<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
-<div><p style="margin: 0 0 8px; font-family: 'JetBrains Mono', monospace; font-size: 14px; color: #2AC38B">{{ ui.expKicker }}</p>
-<h2 class="lp-h2" style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 64px; line-height: 1; letter-spacing: -0.02em">{{ ui.expTitle }}</h2></div>
-<ul :aria-label="ui.ariaStats" style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 12px">
-<template v-for="(st, sti) in stats" :key="sti"><li style="border: 2px solid #33414F; border-radius: 16px; padding: 10px 18px; display: flex; align-items: baseline; gap: 10px"><strong style="font-family: 'Bricolage Grotesque', sans-serif; font-size: 28px; color: #2AC38B">{{st.v}}</strong><span style="font-size: 15px; color: #B4C0CC">{{st.l}}</span></li></template>
-</ul>
-</div>
-<div :class="alt ? 'pb' : 'pa'" style="display: flex; flex-direction: column; gap: 20px">
-<template v-if="featured">
-<article class="lp-feat" style="display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 36px; align-items: center; background: #E6EAED; color: #0E1B2B; border: 3px solid #E6EAED; border-radius: 28px; box-shadow: 10px 10px 0 #2AC38B; padding: 28px">
-<div class="scene" role="img" :aria-label="ui.ariaRoom" style="position: relative; width: 100%; aspect-ratio: 864 / 1152; border-radius: 20px; overflow: hidden; border: 3px solid #0E1B2B">
-<img src="/images/home/quarto.webp" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block">
-<div aria-hidden="true" style="position: absolute; left: 66.5%; top: 66%; width: 19.7%; aspect-ratio: 1 / 1; transform: scaleY(.29); pointer-events: none">
-<svg class="dspin" viewBox="0 0 100 100" style="width: 100%; height: 100%; display: block; mix-blend-mode: screen"><path d="M50 4a46 46 0 0 1 40 23" stroke="#FFFFFF" stroke-opacity=".7" stroke-width="6" fill="none" stroke-linecap="round"></path><path d="M50 96a46 46 0 0 1-40-23" stroke="#FFFFFF" stroke-opacity=".55" stroke-width="5" fill="none" stroke-linecap="round"></path><path d="M50 18a32 32 0 0 1 26 14" stroke="#FFFFFF" stroke-opacity=".3" stroke-width="3" fill="none" stroke-linecap="round"></path><circle cx="60" cy="50" r="3.5" fill="#0E1B2B" fill-opacity=".55"></circle></svg>
-</div>
-<span class="note n1" aria-hidden="true" style="position: absolute; left: 70%; top: 63%; font-size: 30px; color: #1A5FC2">♪</span>
-<span class="note n2" aria-hidden="true" style="position: absolute; left: 78%; top: 66%; font-size: 26px; color: #5A6878">♫</span>
-<span class="note n3" aria-hidden="true" style="position: absolute; left: 86%; top: 62%; font-size: 28px; color: #1A5FC2">♪</span>
-<span class="stm" aria-hidden="true" style="position: absolute; left: 48%; top: 67%; width: 6px; height: 34px; border-radius: 6px; background: rgba(255,255,255,.7)"></span>
-<span class="stm s2" aria-hidden="true" style="position: absolute; left: 33%; top: 69%; width: 6px; height: 28px; border-radius: 6px; background: rgba(255,255,255,.6)"></span>
-</div>
-<div class="tin" :style="`animation-delay: ${featured.delay}; display: flex; flex-direction: column; gap: 14px; min-width: 0`">
-<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center"><span class="nowp" style="font-family: 'JetBrains Mono', monospace; font-size: 13px; background: #2AC38B; color: #0E1B2B; padding: 5px 12px; border-radius: 999px; border: 2px solid #0E1B2B">{{ ui.latestTrack }}</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 14px; color: #33414F">{{ ui.track }} {{featured.n}} · {{featured.period}} · {{featured.dur}}</span></div>
-<h3 class="lp-feat-title" style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 52px; line-height: 1; letter-spacing: -0.02em">{{featured.role}}</h3>
-<p style="margin: 0; font-size: 22px; color: #1A5FC2; font-weight: 700">{{featured.placeFull}}</p>
-<p style="margin: 0; font-size: 17px; line-height: 1.65; color: #33414F">{{featured.desc}}</p>
-<div style="display: flex; flex-wrap: wrap; gap: 8px"><template v-for="(tag, tagi) in featured.allTags" :key="tagi"><span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; padding: 4px 10px; border: 1.5px solid #5A6878; border-radius: 999px; color: #33414F">{{tag}}</span></template></div>
-</div>
-</article>
-</template>
-<ol style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 20px">
-<template v-for="(t, ti) in olderTracks" :key="ti">
-<li class="tin" :style="`animation-delay: ${t.delay}; background: #16273D; border: 2px solid #33414F; border-radius: 22px; padding: 24px; display: flex; flex-direction: column; gap: 12px`">
-<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px"><span style="font-family: 'JetBrains Mono', monospace; font-size: 18px; color: #2AC38B">{{t.n}}</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #B4C0CC">{{t.period}}</span></div>
-<h3 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 26px; font-weight: 700; line-height: 1.1">{{t.role}}</h3>
-<p style="margin: 0; font-size: 17px; color: #B4C0CC">{{t.placeFull}} · <span style="color: #2AC38B; white-space: nowrap">{{t.dur}}</span></p>
-<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #D3DAE1">{{t.desc}}</p>
-<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 4px"><template v-for="(tag, tagi) in t.tags" :key="tagi"><span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; padding: 4px 10px; border: 1.5px solid #5A6878; border-radius: 999px; color: #D3DAE1">{{tag}}</span></template></div>
-</li>
-</template>
-</ol>
-<button type="button" @click="alt = !alt" style="align-self: flex-start; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 2px solid #2AC38B; background: none; color: #2AC38B; font: 700 15px 'DM Sans', sans-serif; cursor: pointer">{{ ui.replay }}</button>
-</div>
-</div>
-</section>
+<CenaVinil :ui="ui" :tracks="tracksD" :stats="stats" />
 
-<section id="singles" class="lp-pad" style="max-width: 1280px; margin: 0 auto; padding: 80px 40px 0; display: flex; flex-direction: column; gap: 28px">
+<CenaCafe :ui="ui">
+<div class="lp-pad mini" aria-hidden="true">
+<strong><svg width="32" height="32" viewBox="0 0 36 36"><circle cx="18" cy="18" r="17" fill="#0E1B2B"></circle><circle cx="18" cy="18" r="11" fill="none" stroke="#33414F" stroke-width="1.5"></circle><circle cx="18" cy="18" r="6" fill="#4C8DF2"></circle><circle cx="18" cy="18" r="1.6" fill="#E6EAED"></circle></svg>luis.eduardo</strong>
+<span>{{ ui.navFaixas }}</span><span class="aqui">{{ ui.navSingles }}</span><span>{{ ui.navContato }}</span>
+</div>
+<section id="singles" class="lp-pad" style="max-width: 1280px; margin: 0 auto; padding: 36px 40px 0; display: flex; flex-direction: column; gap: 28px">
 <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
 <div><p style="margin: 0 0 8px; font-family: 'JetBrains Mono', monospace; font-size: 14px; color: #1A5FC2">{{ ui.sgKicker }}</p>
-<h2 class="lp-h2s" style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 40px; line-height: 1; letter-spacing: -0.02em">{{ ui.sgTitle }}</h2></div>
+<h2 class="lp-h2s" tabindex="-1" style="outline: none; margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 40px; line-height: 1; letter-spacing: -0.02em">{{ ui.sgTitle }}</h2></div>
 <div role="tablist" :aria-label="ui.ariaFilter" style="display: flex; flex-wrap: wrap; gap: 8px">
 <template v-for="(f, fi) in filters" :key="fi"><button type="button" role="tab" :aria-selected="f.on" @click="cat = f.key" :style="`min-height: 40px; padding: 0 16px; border-radius: 999px; border: 2px solid #0E1B2B; background: ${f.bg}; color: #0E1B2B; font: 700 14px 'DM Sans', sans-serif; cursor: pointer`">{{f.label}}</button></template>
 </div>
@@ -121,6 +80,7 @@ luis.eduardo</a>
 </div>
 <template v-if="noProjects"><p style="margin: 0; font-family: 'Caveat', cursive; font-size: 30px; color: #1A5FC2">{{ ui.noProjects }}</p></template>
 </section>
+</CenaCafe>
 
 <section id="bonus" class="lp-pad" style="max-width: 1280px; margin: 0 auto; padding: 96px 40px 24px; display: flex; flex-direction: column; gap: 40px">
 <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
@@ -128,17 +88,7 @@ luis.eduardo</a>
 <h2 class="lp-h2" style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 64px; line-height: 1; letter-spacing: -0.02em">{{ ui.bnTitle }}</h2></div>
 <p style="margin: 0; font-family: 'Caveat', cursive; font-size: 28px; color: #1A5FC2">{{ ui.bnHint }}</p>
 </div>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 24px">
-<template v-for="(b, bi) in bonus" :key="bi">
-<article class="bcard" :style="`background: #D3DAE1; border: 3px solid #0E1B2B; border-radius: 24px; box-shadow: 6px 6px 0 #0E1B2B; padding: 18px 18px 22px; display: flex; flex-direction: column; gap: 10px; transform: rotate(${b.r}); transition: transform .25s`">
-<div style="aspect-ratio: 4 / 3; background: #E6EAED; border-radius: 16px; overflow: hidden">
-<img :class="b.anim" :src="b.img" :alt="b.alt" :style="`width: 100%; height: 100%; object-fit: ${b.fit}; object-position: ${b.pos || 'center'}; transform-origin: ${b.pos || 'center'}; display: block`"></div>
-<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #33414F">{{ ui.bonus }} {{b.n}}</span>
-<strong style="font-family: 'Bricolage Grotesque', sans-serif; font-size: 24px; line-height: 1.1">{{b.t}}</strong>
-<span style="font-size: 15px; line-height: 1.5; color: #33414F">{{b.d}}</span>
-</article>
-</template>
-</div>
+<CenaBonus :ui="ui" :bonus="bonus" />
 </section>
 
 <section id="cafe" class="lp-pad" style="max-width: 1280px; margin: 0 auto; padding: 96px 40px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 48px; align-items: center">
@@ -222,6 +172,9 @@ luis.eduardo</a>
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { BONUS, EXTRA, FILTERS, PROJECTS, TRACKS, UI_PT } from '/src/content/home.js'
+import CenaBonus from './cenas/CenaBonus.vue'
+import CenaCafe from './cenas/CenaCafe.vue'
+import CenaVinil from './cenas/CenaVinil.vue'
 import { BONUS_EN, EXTRA_EN, FILTER_LABELS_EN, PROJECTS_EN, TRACKS_EN, UI_EN } from '/src/content/home.en.js'
 
 defineProps({ motion: { type: Boolean, default: true } })
@@ -234,7 +187,6 @@ const _initialLang = () => {
 
 const lang = ref(_initialLang())
 const cat = ref('all')
-const alt = ref(false)
 const selPIdx = ref(null)
 
 // Contact form (Web3Forms, free tier). The public access key is set in .env as VITE_WEB3FORMS_KEY.
@@ -288,7 +240,7 @@ const tracks = computed(() =>
     ...t,
     ...EXTRA[i],
     ...(isEn.value ? { ...TRACKS_EN[i], ...EXTRA_EN[i] } : {}),
-    delay: (1.2 + i * 0.25) + 's',
+    meses: _months(t.period),
   }))
 )
 const allProjects = computed(() =>
@@ -323,9 +275,7 @@ const _dur = (m) => {
   if (!r) return `${y} ${yl}`
   return `${y} ${yl} ${isEn.value ? 'and' : 'e'} ${r} ${ml}`
 }
-const tracksD = computed(() => tracks.value.map((t) => ({ ...t, dur: _dur(_months(t.period)) })))
-const featured = computed(() => tracksD.value[0] || null)
-const olderTracks = computed(() => tracksD.value.slice(1))
+const tracksD = computed(() => tracks.value.map((t) => ({ ...t, dur: _dur(t.meses) })))
 const stats = computed(() => {
   const periods = TRACKS.map((t) => t.period)
   const first = periods[periods.length - 1].split('—')[0].trim()
@@ -341,6 +291,12 @@ const selP = computed(() => {
   const p = allProjects.value[selPIdx.value]
   return { ...p, hasShots: p.shots.length > 0, noShots: p.shots.length === 0 }
 })
+
+// Salta direto para a seção: rolar até lá atravessaria as cenas animadas do caminho
+const vaiPara = (id) => {
+  document.getElementById(id)?.scrollIntoView({ behavior: 'instant' })
+  history.replaceState(null, '', `#${id}`)
+}
 
 const setLang = (l) => {
   lang.value = l
