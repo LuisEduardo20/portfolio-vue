@@ -11,34 +11,39 @@ export const CLIPES = {
   moto: {
     ativo: true,
     arquivo: '/clipes/moto',
-    cena: [0.285, 0.575], // com o 1B emendado (e o moto-1 inteiro): [0.285, 1]
-    duracao: 3.29,
-    tela: 3.8,
+    cena: [0.285, 1],
+    duracao: 11.75,
+    tela: 11.75,
   },
   cafe: {
-    ativo: false, // espera 2A + 2B + 2C, todos no quarto novo
+    ativo: true,
     arquivo: '/clipes/cafe',
     cena: [1, 7.98],
-    duracao: 21,
-    tela: 21,
+    duracao: 20.04,
+    tela: 20.04,
     // segundos do clipe em que entram a segunda, a terceira e a quarta frase
-    frases: [1, 5, 13],
+    frases: [1, 9, 13.6],
     // onde olhar no celular, que mostra só uma faixa do vídeo: [segundo do clipe, x de 0 a 1280]
     foco: [
-      [0, 640],
-      [21, 640],
+      [0, 540],
+      [5, 540],
+      [8, 590],
+      [13, 610],
+      [15, 640],
+      [17, 700],
+      [20.04, 800],
     ],
     // vidro do monitor no ÚLTIMO quadro, em pixels de 1280 x 720, a partir do canto de cima à esquerda, em sentido horário
     monitor: [
-      [560, 200],
-      [860, 200],
-      [860, 370],
-      [560, 370],
+      [644, 217],
+      [1040, 222],
+      [1038, 475],
+      [646, 432],
     ],
   },
 }
 
-// Sons que tocam por cima das cenas desenhadas (scripts/som.sh). O do café sai de cena quando o clipe dele entrar.
+// Sons que tocam por cima das cenas desenhadas (scripts/som.sh). O do café só toca se o clipe dele não carregar.
 export const SONS = {
   cafe: { arquivo: '/clipes/cafe-agua.mp3', cena: [1.88, 3.75], duracao: 3.85 },
 }
