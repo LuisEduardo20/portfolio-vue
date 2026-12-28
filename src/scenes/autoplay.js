@@ -70,6 +70,7 @@ const passo = (ms) => {
   } else {
     c.t += dt * c.ritmo
     vaiPara(c.mapa(c.t))
+    c.aposRolar?.()
     if (c.t >= c.total) return encerra('done')
   }
   raf = requestAnimationFrame(passo)

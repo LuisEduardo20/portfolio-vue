@@ -1003,7 +1003,14 @@ export function montaCafe({ box, stage, cv, txt, page, aoFrase, aoMudar, aoSegur
   }
   let off = 0,
     frase = -1
+  let naTela = null
+  const encaixa = () => {
+    if (!naTela) return
+    const [a, b, c, d, e, f] = naTela
+    page.style.transform = `matrix(${[a, b, c, d, e, f - off].map((v) => v.toFixed(5)).join()})`
+  }
   function draw(t) {
+    naTela = null
     if (!on || s < 0.05 || s > 9.9) filma = !!clip?.pronta
     if (!img.room && !filma) return
     const small = W <= 860,
@@ -1115,9 +1122,10 @@ export function montaCafe({ box, stage, cv, txt, page, aoFrase, aoMudar, aoSegur
         a * S[2] + c * S[3],
         b * S[2] + d * S[3],
         a * mon.o[0] + c * mon.o[1] + e,
-        b * mon.o[0] + d * mon.o[1] + f - off,
+        b * mon.o[0] + d * mon.o[1] + f,
       ]
-    page.style.transform = `matrix(${p.map((v) => v.toFixed(5)).join()})`
+    naTela = p
+    encaixa()
     const g = (1 - open) * 0.5 * H // recorte no formato do vidro, que se abre até a janela inteira
     const D2 = mon.u[0] * mon.v[1] - mon.v[0] * mon.u[1],
       full = ease(s, 8.9, 9.7),
@@ -1240,6 +1248,12 @@ export function montaCafe({ box, stage, cv, txt, page, aoFrase, aoMudar, aoSegur
     roteiro,
     aoMudar,
     aoSegurar,
+    // a página rolou depois do desenho deste quadro: mantém a seção presa ao vidro do monitor
+    aposRolar: () => {
+      if (!naTela) return
+      off = max(0, box.getBoundingClientRect().bottom - H)
+      encaixa()
+    },
     quando: () => {
       const v = box.getBoundingClientRect().top
       if (!(v <= H * 0.35 && v > -H * 0.5 && img.room && img.sit)) return false
