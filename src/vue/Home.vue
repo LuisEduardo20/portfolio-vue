@@ -48,7 +48,7 @@ luis.eduardo</a>
 
 <CenaVinil :ui="ui" :tracks="tracksD" :stats="stats" />
 
-<CenaCafe :ui="ui">
+<CenaCafe :ui="ui" :lang="lang">
 <template #default><VilaJogo /></template>
 <template #lado>
 <section id="bonus" class="lp-pad" style="max-width: 1280px; margin: 0 auto; padding: 96px 40px 24px; display: flex; flex-direction: column; gap: 40px">

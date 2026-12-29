@@ -73,7 +73,36 @@ const paraDeIr = () => {
   indo = false
   trava(false)
 }
+// a cena da frente sai devagar para mostrar a de trás; só depois ela volta ao estado final
+const saiDaFrente = (c) => {
+  poeNaFrente(c, false)
+  muda(c, 'done')
+  setTimeout(() => c.estado === 'done' && c.fim(), 400)
+}
+const podeRegressar = (c) => c.regressa && c.naFrente && c.estado === 'done' && !atual && !menosMovimento.matches && c.prontaVolta()
+// a câmera faz o caminho de volta até a cena anterior
+const regressa = (c) => {
+  atual = c
+  preso = 0
+  trava(true)
+  muda(c, 'volta')
+  // o conteúdo sobe até o começo, que é o que o vídeo mostra na tela
+  // (só ele se move: rolar a página faria a moldura tremer)
+  const d = Math.max(0, scrollY - c.topo())
+  poe(c.topo())
+  c.sobe(d, Math.min(600, d), () => {
+    if (atual !== c) return
+    c.regressa(() => {
+      if (atual !== c) return
+      larga()
+      saiDaFrente(c)
+      poe(c.antes())
+      segura()
+    })
+  })
+}
 const vira = (c, sim) => {
+  if (!sim && podeRegressar(c)) return regressa(c)
   poe(c.topo())
   if (sim && !c.viu && !menosMovimento.matches) return toca(c)
   poeNaFrente(c, sim)
@@ -128,6 +157,14 @@ const avanca = (c) => {
 const volta = (c) => {
   paraDeIr()
   if (atual) larga()
+  if (c.estado === 'volta') {
+    // pula o que falta do caminho de volta
+    c.para()
+    saiDaFrente(c)
+    poe(c.antes())
+    return segura()
+  }
+  if (podeRegressar(c)) return regressa(c)
   // no meio da animação, ela volta ao começo; depois de vista, continua pronta
   if (c.estado === 'play') {
     c.para()
@@ -223,7 +260,7 @@ const escuta = () => {
   addEventListener('scroll', () => { const s = sobre(); if (s && agora() - salto > 50) s.parada = Math.abs(scrollY - s.topo()) < 12 }, { passive: true, signal })
 }
 
-// cena: { el, cheia (cabe inteira na janela), topo(), porta(), antes(), depois?(), chega (ms até alinhar), pronta(), toca(fim), para(), zera(), fim(), aoMudar(estado) }
+// cena: { el, cheia (cabe inteira na janela), topo(), porta(), antes(), depois?(), chega (ms até alinhar), pronta(), prontaVolta?(), sobe?(px, ms, fim), regressa?(fim), toca(fim), para(), zera(), fim(), aoMudar(estado) }
 export const registra = (c) => {
   Object.assign(c, { vista: false, estado: 'idle', naFrente: false })
   cenas.push(c)

@@ -21,7 +21,7 @@ const FONE = { x: -0.42, z: -0.75, giro: 0.1 }
 const TELA = { x: 2.7, z: -1.35, giro: -0.12 }, TELA2 = { x: 6.4, z: -0.45, giro: -0.42 }
 
 // cel: enquadramento de celular, em que a câmera termina no celular e não no monitor
-export const monta = (canvas, linhas = [], cel = false) => {
+export const monta = (canvas, linhas = [], cel = false, pagina = null) => {
   if (cel) Object.assign(P.VIDRO2, { w: 2.3, h: 4.4, y: 2.56 })
   const aoPingar = null
   const r = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' })
@@ -67,7 +67,7 @@ export const monta = (canvas, linhas = [], cel = false) => {
     return o
   }
   const quarto = poe(P.quarto(), 0, 0, 0), balanca = poe(P.balanca(), -2.4, 0, 0.2), jarra = poe(P.jarra(), -2.4, 0.14, 0.2), coador = poe(P.coador(), -2.4, 1.33, 0.2),
-    chaleira = poe(P.chaleira(), -4.5, 0, 0.5), xic = poe(P.xicara(), 0, 0, 1.05, 0.0), tela = poe(P.monitor(!cel), TELA.x, 0, TELA.z, TELA.giro), planta = poe(P.planta(), 5.0, 0, -2.45), tela2 = poe(P.monitorEmPe(linhas), TELA2.x, 0, TELA2.z, TELA2.giro)
+    chaleira = poe(P.chaleira(), -4.5, 0, 0.5), xic = poe(P.xicara(), 0, 0, 1.05, 0.0), tela = poe(P.monitor(!cel), TELA.x, 0, TELA.z, TELA.giro), planta = poe(P.planta(), 5.0, 0, -2.45), tela2 = poe(P.monitorEmPe(pagina, linhas), TELA2.x, 0, TELA2.z, TELA2.giro)
   const fone = poe(P.celular(cel), FONE.x, 0, FONE.z, FONE.giro)
   const tecl = poe(P.teclado(), 2.6, 0, 0.55, -0.06)
   const graos = poe(P.graos(), -4.7, 0, -1.55)
@@ -199,8 +199,8 @@ export const monta = (canvas, linhas = [], cel = false) => {
     xic.userData.onda.envia()
   }
   const cantos = [[-1, 1], [1, 1], [1, -1], [-1, -1]]
-  // t: tempo da cena · rel: relógio contínuo · mx, my: mouse de -1 a 1. Devolve os cantos da página na tela.
-  const desenha = (t, rel, sem) => {
+  // t: tempo da cena · rel: relógio contínuo · quando: instante mostrado nas telas, se a câmera anda para trás · mx, my: mouse de -1 a 1. Devolve os cantos da página na tela.
+  const desenha = (t, rel, sem, quando = t) => {
     const mx = 0, my = 0
     // ---- chaleira
     const sai = vai(t, 1.3, 3.5), volta = vai(t, 8.5, 10.1), k = sai - volta
@@ -248,8 +248,8 @@ export const monta = (canvas, linhas = [], cel = false) => {
     planta.userData.vive(rel)
     quarto.userData.vive(rel)
     const casaT = cel ? 18.3 : 17.9
-    ;(cel ? fone : tela).userData.acende(t - casaT)
-    tela2.userData.acende(t - 24)
+    ;(cel ? fone : tela).userData.acende(quando - casaT)
+    tela2.userData.acende(quando - 24)
     // ---- câmera
     const m = canais.map((f) => f(t)), livre = 1 - suave(t, 18.4, 20.4) + 0.6 * suave(t, 22.8, 24) * (1 - suave(t, 26, 28))
     const az = ((m[3] + mx * 5 * livre) * Math.PI) / 180, el = ((m[4] - my * 3 * livre) * Math.PI) / 180, d = Math.exp(m[5])

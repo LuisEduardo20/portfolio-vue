@@ -3,6 +3,7 @@
 import { BARRA, ENDERECO, barra, esqueleto, pinta } from './navegador.js'
 import { registra } from './palco.js'
 import { criaTrilha, fluxo } from './trilha.js'
+import { VOLTA } from './volta.js'
 import { limita, menosMovimento, mistura as mix, suave } from './util.js'
 
 const FIM = 22 // instante em que começa a troca de monitor
@@ -18,7 +19,7 @@ const FAIXA = 64 // altura reservada para os botões, embaixo da tela
 
 export const formato = () => (innerWidth / innerHeight < 0.8 ? 'cel' : 'pc')
 
-export const montaCafe = ({ raiz, raiz2, video, video2, pagina, pagina2, barra1, barra2, esq, linha2, texto, aoFrase, aoMudar, aoMudar2 }) => {
+export const montaCafe = ({ raiz, raiz2, video, video2, video3, lingua, pagina, pagina2, barra1, barra2, esq, linha2, texto, aoFrase, aoMudar, aoMudar2 }) => {
   const f = formato(), F = FORMATOS[f], trilha = criaTrilha('/clipes/cafe-som.mp3', '/clipes/cafe-musica.mp3'), fecha = new AbortController(), { signal } = fecha
   let raf = 0, W = 0, H = 0, vivo = true, zoom = {}, k1 = 0, k2 = 0
   const blobs = []
@@ -36,7 +37,9 @@ export const montaCafe = ({ raiz, raiz2, video, video2, pagina, pagina2, barra1,
     }
     v.load()
   }
-  carrega(video, `/clipes/cafe-${f}.mp4`).then(() => vivo && carrega(video2, `/clipes/troca-${f}.mp4`))
+  // a volta mostra a página das faixas bônus na tela, então há um vídeo para cada língua
+  const mudaLingua = (l) => vivo && carrega(video3, `/clipes/volta-${f}-${(lingua = l)}.mp4`)
+  carrega(video, `/clipes/cafe-${f}.mp4`).then(() => vivo && carrega(video2, `/clipes/troca-${f}.mp4`)).then(() => mudaLingua(lingua))
 
   // ---------- enquadramento ----------
   // o vídeo cobre a janela no começo e, no fim, a tela dele fica no maior tamanho que cabe com a moldura em volta
@@ -68,6 +71,7 @@ export const montaCafe = ({ raiz, raiz2, video, video2, pagina, pagina2, barra1,
     Object.assign(barra2.style, { left: `${x2}px`, top: `${y0}px` })
     Object.assign(linha2.style, { left: `${x2}px`, top: `${y2}px`, width: `${w2}px`, height: `${b2 * 0.075}px` })
     palco.style.setProperty('--recorte', `path(evenodd, "M0 0H${W}V${P}H0ZM${x2} ${y2}V${y2 + h2}H${x2 + w2}V${y2}Z")`)
+    pagina2.style.setProperty('--vidro', `${h2}px`)
     Object.assign(pagina2.style, { width: `${w2}px`, minHeight: `${h2}px`, margin: `${y2 - P}px 0 ${P - y2 - h2}px ${x2}px` })
     for (const e of pagina2.querySelectorAll('[id], a, button')) e.style.scrollMargin = `${y2 + 8}px 0 ${H - y2 - h2 + 8}px`
     poe1(k1)
@@ -92,7 +96,7 @@ export const montaCafe = ({ raiz, raiz2, video, video2, pagina, pagina2, barra1,
   document.fonts?.ready.then(() => vivo && mede())
 
   // ---------- reprodução ----------
-  const roda = (v, t0, quadro, acabou) => {
+  const roda = (v, t0, quadro, acabou, nome = 'video') => {
     let feito = false
     const termina = () => {
       if (feito) return
@@ -113,7 +117,7 @@ export const montaCafe = ({ raiz, raiz2, video, video2, pagina, pagina2, barra1,
     v.currentTime = 0
     v.play().then(() => {
       if (feito) return
-      v.parentNode.dataset.mostra = 'video'
+      v.parentNode.dataset.mostra = nome
       laco()
     }, termina)
     return () => {
@@ -127,6 +131,7 @@ export const montaCafe = ({ raiz, raiz2, video, video2, pagina, pagina2, barra1,
     el.inert = !sim
     el.classList.toggle('sim', sim)
   }
+  const palco2 = video2.parentNode.parentNode
   const topo = (el) => el.getBoundingClientRect().top + scrollY
   let para1 = () => {}, para2 = () => {}, frase = -1
   const escreve = (t) => {
@@ -179,14 +184,31 @@ export const montaCafe = ({ raiz, raiz2, video, video2, pagina, pagina2, barra1,
     toca(acabou) {
       para2 = roda(video2, FIM, poe2, acabou)
     },
+    prontaVolta: pronta(video3),
+    sobe(px, ms, depois) {
+      if (ms < 20) return depois()
+      const a = pagina2.querySelector('.miolo').animate([{ transform: `translateY(${-px}px)` }, { transform: 'none' }], { duration: ms, easing: 'cubic-bezier(.45, 0, .2, 1)' })
+      a.onfinish = depois
+      para2 = () => a.cancel()
+    },
+    regressa(acabou) {
+      para2 = roda(video3, FIM, (t) => {
+        // no primeiro quadro, o conteúdo de verdade se desfaz sobre a imagem dele no vídeo
+        palco2.classList.remove('vazado')
+        pagina2.classList.add('sai')
+        poe2(VOLTA.quando(t) - FIM)
+      }, acabou, 'volta')
+    },
     para: () => para2(),
     zera() {
+      pagina2.classList.remove('sai')
       mostra(pagina2, false)
       video2.parentNode.parentNode.classList.remove('vazado')
       poe2(0)
       video2.parentNode.dataset.mostra = 'inicio'
     },
     fim() {
+      pagina2.classList.remove('sai')
       mostra(pagina2, true)
       video2.parentNode.parentNode.classList.add('vazado')
       poe2(7.4)
@@ -198,6 +220,7 @@ export const montaCafe = ({ raiz, raiz2, video, video2, pagina, pagina2, barra1,
   return {
     c1,
     c2,
+    lingua: (l) => l !== lingua && mudaLingua(l),
     destroi() {
       vivo = false
       fecha.abort()

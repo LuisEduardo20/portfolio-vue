@@ -282,10 +282,12 @@ const janela = (g, pag, w, h, arquivo, tipo) => {
     if (tipo === 'bonus') {
       x.save()
       x.translate(0, bh)
-      NAV.esqueleto(x, w, h - bh, de(s, 0.25, 1.7), s > 1 && s < 4.7 ? (((s - 1) % 1.6) / 1.6) * 3 - 1 : 9)
+      // na volta, a página já está carregada
+      if (vila) x.drawImage(vila, 0, 0, w, h - bh)
+      else NAV.esqueleto(x, w, h - bh, de(s, 0.25, 1.7), s > 1 && s < 4.7 ? (((s - 1) % 1.6) / 1.6) * 3 - 1 : 9)
       x.restore()
       NAV.barra(x, w, bh, NAV.ENDERECO.bonus)
-      NAV.linha(x, w, bh, bh, 0.12 * de(s, 0.3, 0.7) + 0.4 * de(s, 0.9, 2.2) + 0.33 * de(s, 2.6, 4.8))
+      if (!vila) NAV.linha(x, w, bh, bh, 0.12 * de(s, 0.3, 0.7) + 0.4 * de(s, 0.9, 2.2) + 0.33 * de(s, 2.6, 4.8))
     } else {
       const p = 0.3 * de(s, 0.35, 0.8) + 0.35 * de(s, 0.95, 1.5) + 0.35 * de(s, 1.6, 2.1), iris = de(s, 2.25, 2.8)
       x.save()
@@ -401,7 +403,7 @@ export const celular = (vila) => {
 
 // segundo monitor, girado em pé: espera com a capa das faixas bônus e depois vira a página
 export const VIDRO2 = { w: 3, h: 4.1, y: 2.4 }
-export const monitorEmPe = (linhas) => {
+export const monitorEmPe = (pagina, linhas) => {
   const q = VIDRO2, g = new T.Group(), al = aco({ color: '#8d8f92', roughness: 0.42 })
   g.add(malha(caixa(q.w + 0.09, q.h + 0.09, 0.09, 0.035), preto({ color: '#050505', roughness: 1, specularIntensity: 0.2 }), 0, q.y, 0.032, 'so'), malha(caixa(1.3, 2.2, 0.16, 0.07), preto({ roughness: 0.38 }), 0, q.y, -0.07))
   g.add(malha(caixa(0.34, 2.3, 0.07, 0.03), al, 0, 1.18, -0.2), malha(caixa(1.3, 0.05, 1.05, 0.024), al, 0, 0.026, -0.02))
@@ -432,7 +434,7 @@ export const monitorEmPe = (linhas) => {
   })
   const pag = malha(new T.PlaneGeometry(q.w, q.h), new T.MeshBasicMaterial({ color: COR.mist, transparent: true, opacity: 0, toneMapped: false }), 0, q.y, 0.085, false)
   g.add(malha(new T.PlaneGeometry(q.w, q.h), new T.MeshBasicMaterial({ map: capa, toneMapped: false }), 0, q.y, 0.083, false), pag)
-  janela(g, pag, Math.round((1640 * q.w) / q.h), 1640, null, 'bonus')
+  janela(g, pag, Math.round((1640 * q.w) / q.h), 1640, pagina, 'bonus')
   return g
 }
 

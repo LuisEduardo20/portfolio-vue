@@ -24,6 +24,7 @@
       <div class="quadro" data-mostra="inicio">
         <img class="q-inicio" :src="`/clipes/cafe-${f}-fim.webp`" alt="" />
         <video ref="video2" muted playsinline preload="auto" aria-hidden="true"></video>
+        <video ref="video3" class="q-volta" muted playsinline preload="auto" aria-hidden="true"></video>
         <img class="q-fim" :src="`/clipes/troca-${f}-fim.webp`" alt="" />
       </div>
       <canvas ref="barra2" class="barra2" aria-hidden="true"></canvas>
@@ -34,13 +35,13 @@
 </template>
 
 <script setup>
-import { onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
+import { onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { formato, montaCafe, telaCheia } from '/src/scenes/cafe.js'
 import { menosMovimento } from '/src/scenes/util.js'
 import ControlesCena from './ControlesCena.vue'
 
-defineProps({ ui: { type: Object, required: true } })
-const raiz = ref(null), raiz2 = ref(null), video = ref(null), video2 = ref(null), pagina = ref(null), pagina2 = ref(null), texto = ref(null)
+const props = defineProps({ ui: { type: Object, required: true }, lang: { type: String, default: 'pt' } })
+const raiz = ref(null), raiz2 = ref(null), video = ref(null), video2 = ref(null), video3 = ref(null), pagina = ref(null), pagina2 = ref(null), texto = ref(null)
 const barra1 = ref(null), barra2 = ref(null), esq = ref(null), linha2 = ref(null)
 const f = ref(formato()), frase = ref(0), estado = ref('idle'), estado2 = ref('idle'), cena = shallowRef(null), curto = ref(false)
 const segue = () => (menosMovimento.matches ? cena.value?.c2.avanca() : estado2.value === 'done' ? cena.value?.c2.avanca() : cena.value?.c2.toca())
@@ -48,10 +49,11 @@ const segue = () => (menosMovimento.matches ? cena.value?.c2.avanca() : estado2.
 const monta = () => {
   curto.value = telaCheia()
   cena.value = montaCafe({
-    raiz: raiz.value, raiz2: raiz2.value, video: video.value, video2: video2.value, pagina: pagina.value, pagina2: pagina2.value, barra1: barra1.value, barra2: barra2.value, esq: esq.value, linha2: linha2.value, texto: texto.value,
+    raiz: raiz.value, raiz2: raiz2.value, video: video.value, video2: video2.value, video3: video3.value, lingua: props.lang, pagina: pagina.value, pagina2: pagina2.value, barra1: barra1.value, barra2: barra2.value, esq: esq.value, linha2: linha2.value, texto: texto.value,
     aoFrase: (n) => (frase.value = n), aoMudar: (e) => (estado.value = e), aoMudar2: (e) => (estado2.value = e),
   })
 }
+watch(() => props.lang, (l) => cena.value?.lingua(l))
 // girou o aparelho: troca para a gravação do outro formato
 const gira = () => {
   curto.value = telaCheia()
@@ -77,7 +79,9 @@ onBeforeUnmount(() => {
 .quadro > * { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: fill }
 .quadro > img { opacity: 0 }
 .quadro[data-mostra=inicio] > .q-inicio, .quadro[data-mostra=fim] > .q-fim { opacity: 1 }
-.quadro[data-mostra=inicio] > video { opacity: 0 }
+.quadro[data-mostra=inicio] > video, .quadro > .q-volta { opacity: 0 }
+.quadro[data-mostra=volta] > .q-volta { opacity: 1 }
+.quadro[data-mostra=volta] > .q-fim { transition: none }
 /* a imagem parada do fim entra por cima do último quadro do vídeo */
 .quadro > .q-fim { transition: opacity .2s }
 .estreito { -webkit-mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent) }
@@ -116,6 +120,8 @@ canvas { display: block; flex: none }
 .esq { position: absolute; z-index: 1; left: 0; top: 0; pointer-events: none }
 .sim > .esq { opacity: 0; transition: opacity .4s .45s }
 .folha.sim { visibility: visible }
+/* a câmera vai embora: só o que cabe na tela se desfaz, por cima do vídeo */
+.folha.sai { z-index: 4; clip-path: inset(0 0 calc(100% - var(--vidro)) 0); opacity: 0; transition: opacity .3s; pointer-events: none }
 .miolo { opacity: 0 }
 .sim > .miolo { opacity: 1; transition: opacity .4s .45s }
 @media (max-aspect-ratio: 4/5) {
