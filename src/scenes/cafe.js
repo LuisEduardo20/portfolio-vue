@@ -150,10 +150,16 @@ export const montaCafe = ({ raiz, raiz2, video, video2, pagina, pagina2, texto, 
   })
   const c2 = registra({
     el: raiz2,
+    sobre: true,
+    frente(sim) {
+      raiz2.classList.toggle('frente', sim)
+      raiz2.inert = !sim
+      raiz.inert = sim
+    },
     topo: () => topo(raiz2),
     // o primeiro quadro é igual ao da tela anterior: a troca não aparece
     chega: 0,
-    porta: () => topo(raiz2) - H * 0.82,
+    porta: () => Infinity,
     antes: () => topo(raiz),
     pronta: pronta(video2),
     toca(acabou) {

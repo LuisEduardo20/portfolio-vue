@@ -18,7 +18,7 @@
     </ControlesCena>
   </section>
   <!-- a troca de visão: a câmera vai para o monitor em pé, e a página segue na largura dele -->
-  <section ref="raiz2" class="lado" :aria-label="ui.cnAriaSwitch">
+  <section ref="raiz2" class="lado" inert :aria-label="ui.cnAriaSwitch">
     <div class="palco">
       <div class="quadro" data-mostra="inicio">
         <img class="q-inicio" :src="`/clipes/cafe-${f}-fim.webp`" alt="" />
@@ -91,7 +91,9 @@ onBeforeUnmount(() => {
 .frases { display: grid }
 h2 { margin: 0; grid-area: 1 / 1; font: 800 clamp(32px, 3.6vw, 52px)/1 'Bricolage Grotesque', sans-serif; letter-spacing: -.02em; text-wrap: balance; opacity: 0; transform: translateY(16px); transition: opacity .35s, transform .35s; visibility: hidden }
 h2.on { opacity: 1; transform: none; visibility: visible }
-.lado { position: relative; display: flow-root; background: #0E1B2B; color: #0E1B2B; overflow: clip }
+/* mesmo lugar da cena anterior: as duas nunca aparecem uma embaixo da outra */
+.lado { margin-top: -100vh; margin-top: -100svh; z-index: 4; opacity: 0; pointer-events: none; transition: opacity .35s; position: relative; display: flow-root; background: #0E1B2B; color: #0E1B2B; overflow: clip }
+.lado.frente { opacity: 1; pointer-events: auto }
 .palco { position: sticky; z-index: 3; top: 0; height: 100vh; height: 100lvh; overflow: hidden; background: #0E1B2B; pointer-events: none }
 .palco.vazado { clip-path: var(--recorte) }
 .palco > .quadro { top: 50vh; top: 50svh }
@@ -108,5 +110,5 @@ h2.on { opacity: 1; transform: none; visibility: visible }
   .texto { left: 20px; right: 20px; width: auto; top: 70%; bottom: 70px; gap: 12px; justify-content: flex-start }
   h2 { font-size: 29px }
 }
-@media (prefers-reduced-motion: reduce) { h2, .vidro, .miolo, .quadro > .q-fim { transition: none } .rever { display: none } }
+@media (prefers-reduced-motion: reduce) { h2, .vidro, .miolo, .lado, .quadro > .q-fim { transition: none } .rever { display: none } }
 </style>

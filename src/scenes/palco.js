@@ -11,6 +11,8 @@ let salto = -1e9 // última rolagem feita por link ou botão
 let ultimaY = 0
 let resto = 0 // até quando ignorar o embalo do gesto que ficou para trás
 let ouvintes = null
+let preso = 0 // até quando a página fica onde a troca de seção a deixou
+let indo = false // deslizando de uma seção para a vizinha
 
 const agora = () => performance.now()
 const modal = () => document.body.style.position === 'fixed'
@@ -45,9 +47,47 @@ const larga = () => {
   trava(false)
 }
 
+// cena "sobre": ocupa o mesmo lugar da anterior, na frente dela; um gesto troca as duas, sem rolar de uma para a outra
+// (só depois que a primeira já foi vista: antes disso, é ela que precisa tocar)
+const sobre = () => cenas.find((c, i) => c.sobre && (c.naFrente || cenas[i - 1]?.vista))
+const poeNaFrente = (c, sim) => c.sobre && c.naFrente !== sim && c.frente((c.naFrente = sim))
+// segura o embalo do gesto, para não atravessar a seção
+const segura = () => {
+  resto = preso = agora() + 320
+  trava(true)
+  setTimeout(() => atual || indo || trava(false), 340)
+}
+// entre a seção de cima e a cena do café a página nunca para no meio do caminho
+const passa = (y) => {
+  preso = 0
+  indo = true
+  trava(true)
+  desliza(y, 550, () => {
+    indo = false
+    segura()
+  })
+}
+const paraDeIr = () => {
+  if (!indo) return
+  cancelAnimationFrame(raf)
+  indo = false
+  trava(false)
+}
+const vira = (c, sim) => {
+  poe(c.topo())
+  if (sim && !c.viu && !menosMovimento.matches) return toca(c)
+  poeNaFrente(c, sim)
+  segura()
+}
+const rolaDentro = (e) => {
+  for (let n = e.target; n instanceof Element && n !== document.body; n = n.parentElement) if (n.scrollHeight > n.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(n).overflowY)) return true
+}
+
 const toca = (c) => {
   if (atual) return
   atual = c
+  preso = 0
+  poeNaFrente(c, true)
   c.vista = c.viu = true
   trava(true)
   muda(c, 'play')
@@ -79,11 +119,14 @@ const conclui = (c) => {
   muda(c, 'done')
 }
 const avanca = (c) => {
+  paraDeIr()
   if (atual) larga()
   conclui(c)
+  poeNaFrente(c, true)
   poe(c.depois?.() ?? c.topo())
 }
 const volta = (c) => {
+  paraDeIr()
   if (atual) larga()
   // no meio da animação, ela volta ao começo; depois de vista, continua pronta
   if (c.estado === 'play') {
@@ -92,19 +135,23 @@ const volta = (c) => {
     c.vista = false
     muda(c, 'idle')
   }
+  poeNaFrente(c, false)
   poe(c.antes())
+  segura()
 }
 
 // link ou botão: vai direto à seção, com as cenas do caminho já no estado final
 export const irPara = (el) => {
   if (!el) return
+  paraDeIr()
   if (atual) {
     const c = atual
     larga()
     conclui(c)
   }
   // o que está dentro de uma tela da cena aparece com a cena inteira na janela
-  const casa = cenas.find((c) => c.cheia && c.el.contains(el)), y = () => casa?.topo() ?? el.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(el).scrollMarginTop) || 0), dono = cenas.find((c) => c.el === el)
+  const casa = cenas.find((c) => c.cheia && c.el.contains(el)), s = cenas.find((c) => c.sobre), y = () => casa?.topo() ?? el.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(el).scrollMarginTop) || 0), dono = cenas.find((c) => c.el === el)
+  if (s) poeNaFrente(s, s.el.contains(el))
   if (dono && !dono.viu && !menosMovimento.matches) {
     for (const c of cenas) if (c !== dono && !c.vista && c.topo() < y()) conclui(c)
     dono.para()
@@ -112,7 +159,7 @@ export const irPara = (el) => {
     poe(Math.max(0, dono.topo() - innerHeight * 0.4))
     return toca(dono)
   }
-  for (const c of cenas) if (!c.vista && c.topo() <= y() + 2) conclui(c)
+  for (const c of cenas) if (!c.vista && c.topo() <= y() + 2 && !(c.sobre && !c.el.contains(el))) conclui(c)
   poe(y())
 }
 export const tocandoAgora = () => !!atual
@@ -122,12 +169,18 @@ const escuta = () => {
   const { signal } = ouvintes, forte = { passive: false, capture: true, signal }
   ultimaY = scrollY
   addEventListener('wheel', (e) => {
-    if (e.ctrlKey || (!atual && agora() > resto)) return
+    if (e.ctrlKey) return
+    if (!atual && !indo && agora() > resto) {
+      const s = sobre()
+      if (!s || modal() || !e.deltaY || (s.naFrente && e.deltaY > 0) || Math.abs(scrollY - s.topo()) > 2 || rolaDentro(e)) return
+      e.preventDefault()
+      return !s.naFrente && e.deltaY < 0 ? passa(s.topo() - innerHeight) : vira(s, !s.naFrente)
+    }
     e.preventDefault()
     // o embalo do trackpad continua depois que a cena acaba: espera ele parar
-    if (!atual) resto = agora() + 120
+    if (!atual && !indo) resto = agora() + 180
   }, forte)
-  addEventListener('touchmove', (e) => atual && e.cancelable && e.preventDefault(), forte)
+  addEventListener('touchmove', (e) => (atual || indo || agora() < preso) && e.cancelable && e.preventDefault(), forte)
   addEventListener('keydown', (e) => {
     if (!atual || e.ctrlKey || e.metaKey || e.altKey) return
     const c = atual
@@ -136,25 +189,51 @@ const escuta = () => {
     else if (e.key === ' ' && !e.target.closest?.('button, a')) e.preventDefault()
   }, forte)
   addEventListener('scroll', () => {
-    const y = scrollY, desce = y > ultimaY
+    const y = scrollY, desce = y > ultimaY, antes = ultimaY
     ultimaY = y
-    if (atual) return void (Math.abs(y - donde) > 1 && poe(donde))
-    if (!desce || agora() - salto < 200 || menosMovimento.matches || teste.manual || modal()) return
-    const c = cenas.find((c) => !c.vista && y >= c.porta())
-    if (c) toca(c)
+    if (atual || indo || agora() < preso) {
+      if (Math.abs(y - donde) < 2) return
+      // o navegador ainda está gastando o embalo: espera ele acabar
+      if (preso) preso = Math.max(preso, agora() + 180)
+      return poe(donde)
+    }
+    if (agora() - salto < 200 || modal()) return
+    if (desce && !menosMovimento.matches && !teste.manual) {
+      const c = cenas.find((c) => !c.vista && y >= c.porta())
+      if (c) return toca(c)
+    }
+    const s = sobre()
+    if (!s) return
+    const d = y - s.topo()
+    if (s.naFrente && d < -1) vira(s, false)
+    else if (!s.naFrente && d < -1 && d > 1 - innerHeight) passa(s.topo() - (desce ? 0 : innerHeight))
+    else if (!s.naFrente && d > 1) {
+      // chegou de cima: para na primeira cena; já estava nela: vai para a segunda
+      if (antes < y - d - 2) poe(y - d), segura()
+      else if (d > 10) vira(s, true)
+      else ultimaY = antes
+    }
   }, { passive: true, signal })
-  addEventListener('resize', () => atual && poe(atual.topo()), { signal })
+  addEventListener('resize', () => {
+    const s = sobre()
+    if (atual) poe(atual.topo())
+    else if (s && !s.naFrente && s.parada) poe(s.topo())
+    else salto = agora()
+  }, { signal })
+  addEventListener('scroll', () => { const s = sobre(); if (s && agora() - salto > 50) s.parada = Math.abs(scrollY - s.topo()) < 12 }, { passive: true, signal })
 }
 
 // cena: { el, cheia (cabe inteira na janela), topo(), porta(), antes(), depois?(), chega (ms até alinhar), pronta(), toca(fim), para(), zera(), fim(), aoMudar(estado) }
 export const registra = (c) => {
-  Object.assign(c, { vista: false, estado: 'idle' })
+  Object.assign(c, { vista: false, estado: 'idle', naFrente: false })
   cenas.push(c)
   cenas.sort((a, b) => a.topo() - b.topo())
   if (!ouvintes) escuta()
   // a página abriu mais abaixo ou sem animações: a cena já aparece pronta
-  if (menosMovimento.matches || scrollY > c.porta() + 2) conclui(c)
+  const passou = scrollY > (c.sobre ? c.topo() : c.porta()) + 2
+  if (menosMovimento.matches || passou) conclui(c)
   else muda(c, 'idle')
+  if (passou) poeNaFrente(c, true)
   return {
     avanca: () => avanca(c),
     volta: () => volta(c),
