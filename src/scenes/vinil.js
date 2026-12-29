@@ -1,18 +1,19 @@
 // Seção de experiências: toca-discos 3D em que cada empresa é uma faixa do disco.
 import * as T from 'three'
 import { criaAbertura } from './abertura.js'
-import { registra, trecho } from './autoplay.js'
+import { registra } from './autoplay.js'
+import { criaVoo } from './voo.js'
 import { limita as clamp, menosMovimento as calm, mistura as mix, suave as ease, teste } from './util.js'
 
 // passos: seções que rolam ao lado do palco (abertura, uma por empresa, fim) · meses: tempo em cada empresa
-export function montaVinil({ stage, canvas, hint, moldura, passos: steps, meses, aoMudar, aoSegurar }) {
+export function montaVinil({ stage, canvas, hint, passos: steps, meses, aoMudar, aoSegurar }) {
   const V = (x, y, z) => new T.Vector3(x, y, z),
     { PI, min, max, sin, cos, acos, atan2, hypot, abs } = Math
   const fecha = new AbortController(),
     { signal } = fecha
   const go = (i) => steps[i].scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'center' })
   const gl = new T.WebGLRenderer({ canvas, antialias: true, alpha: true })
-  gl.setPixelRatio(min(devicePixelRatio, 2))
+  gl.setPixelRatio(min(devicePixelRatio, innerWidth <= 860 ? 1.5 : 2))
   gl.shadowMap.enabled = true
   gl.shadowMap.type = T.PCFSoftShadowMap
   const scene = new T.Scene(),
@@ -201,7 +202,7 @@ gl_FragColor=vec4(col,1.);
   const face = new T.CircleGeometry(RD, 128).rotateX(-PI / 2),
     lab = new T.CircleGeometry(0.5, 64).rotateX(-PI / 2)
   mesh(face, vinyl(0), V(0, 0.0175, 0), spin)
-  mesh(lab, label('#4C8DF2', 'LADO A', 'luis.eduardo'), V(0, 0.021, 0), spin).castShadow = false
+  mesh(lab, label('#E4502F', 'LADO A', 'luis.eduardo'), V(0, 0.021, 0), spin).castShadow = false
   const under = new T.Group()
   under.rotation.x = PI
   spin.add(under)
@@ -210,8 +211,7 @@ gl_FragColor=vec4(col,1.);
   for (const g of [spin, under])
     mesh(new T.CircleGeometry(0.03, 20).rotateX(-PI / 2), mat('#0E1B2B'), V(0, 0.024, 0), g).castShadow = false
 
-  const abre = criaAbertura({ scene, disc, cam, C, wake: () => wake(), frameEl: moldura }),
-    { cA, lA, clip } = abre
+  const abre = criaAbertura({ disc, spin, deck, C, RD, wake: () => wake() })
   // ---------- Notas musicais ----------
   const note = (ch, col) => {
     const c = document.createElement('canvas')
@@ -252,6 +252,8 @@ gl_FragColor=vec4(col,1.);
     narrow = false,
     raf = 0,
     last = 0
+  const encaixe = () => max(1, 1.12 / cam.aspect)
+  const voo = criaVoo(stage, () => abre.alvo(stage.clientWidth, stage.clientHeight, encaixe()))
   const read = () => {
     narrow = innerWidth <= 860
     const s = stage.getBoundingClientRect(),
@@ -276,6 +278,12 @@ gl_FragColor=vec4(col,1.);
           break
         }
 
+    voo.leva()
+    if (voo.noAr) {
+      p = goal
+      ang = -voo.giro
+      vel = 0
+    }
     // link ou salto do teclado: a cena vai direto, sem passar por tudo no caminho
     if (abs(goal - antes) > 1.2) {
       p = goal
@@ -298,9 +306,10 @@ gl_FragColor=vec4(col,1.);
   const E = new T.Euler(),
     look = V(0, 0, 0)
   function pose(t) {
-    // -1 a 0: cena de abertura · 1 a 4: tocando · 5: disco vira para o lado B
+    // -1 a 0: o disco chega e pousa · 1 a 4: tocando · 5: disco vira para o lado B
     const up = ease(p, N + 0.35, N + 1),
-      play = ease(p, 0.86, 1) * (1 - ease(p, N + 0.3, N + 0.5)),
+      o = calm.matches ? 1 : clamp(p + 1),
+      play = ease(o, 0.9, 1) * (1 - ease(p, N + 0.3, N + 0.5)),
       bob = calm.matches ? 0 : sin(t * 1.1) * 0.035
     deck.position.y = -up * 1.1
     disc.scale.setScalar(1)
@@ -310,12 +319,13 @@ gl_FragColor=vec4(col,1.);
       disc.position.lerp(V(0, 1.75 + bob, 0.3), up)
       disc.quaternion.setFromEuler(E.set((-PI / 2) * up, 0, 0.16 * up))
     }
-    abre.opening(clamp(p + 1), max(p, 0), t, auto?.tocando, lx, ly)
+    disc.visible = !voo.noAr
+    abre.move(o, encaixe(), cam.aspect)
     // agulha percorre a faixa enquanto o cartão passa pela tela
     const i = clamp(Math.round(p), 1, N) - 1,
       q = clamp(p - (i + 1) + 0.5),
-      R = mix(bands[i][0], bands[i][1], i === 0 ? clamp((p - 0.86) / 0.64) : q)
-    const reach = ease(p, 0.72, 0.9) * (1 - ease(p, N + 0.32, N + 0.55))
+      R = mix(bands[i][0], bands[i][1], i === 0 ? clamp(p / 1.5) : q)
+    const reach = ease(o, 0.7, 0.9) * (1 - ease(p, N + 0.32, N + 0.55))
     const nr = R
     uni.on.value = i
     uni.needle.value = nr
@@ -324,8 +334,8 @@ gl_FragColor=vec4(col,1.);
     arm.rotation.x = -0.09 * (1 - play) + 0.012
     led.material.emissiveIntensity = play * 2.5 + 0.1
     const front = up,
-      near = ease(p, 0.04, 0.92)
-    const fit = max(1, 1.12 / cam.aspect)
+      near = ease(o, 0.3, 0.95)
+    const fit = encaixe()
     const from = V(
       mix(1.1, 0, front) + lx * 0.7,
       mix(6.2, 2.1, front) - ly * 0.5,
@@ -334,17 +344,10 @@ gl_FragColor=vec4(col,1.);
     look.set(mix(0.02, 0.38 * (1 - up), front), mix(-0.1, mix(1.6, 1.45, up), front), mix(0.05, 0, front))
     cam.position.copy(from).sub(look).multiplyScalar(fit).add(look)
     if (near < 1) {
-      cam.position.lerpVectors(cA, cam.position, near)
-      look.lerpVectors(lA, look, near)
+      cam.position.lerpVectors(abre.olho.position, cam.position, near)
+      look.lerpVectors(abre.lA, look, near)
     }
     cam.lookAt(look)
-    {
-      const f = near < 1 ? mix(abre.lente, 32, near) : 32
-      if (abs(cam.fov - f) > 0.001) {
-        cam.fov = f
-        cam.updateProjectionMatrix()
-      }
-    }
     for (const s of notes) {
       const u = calm.matches ? s.userData.o : (t * 0.22 + s.userData.o) % 1,
         g = s.userData.o * 9
@@ -364,9 +367,7 @@ gl_FragColor=vec4(col,1.);
     lx += (mx - lx) * f * 0.6
     ly += (my - ly) * f * 0.6
     const play = pose(ms / 1000)
-    const ride = 1 - ease(p, -0.83, -0.73)
-    abre.gira(dt * ride * 3.2)
-    if (!held) {
+    if (!held && !voo.noAr) {
       vel *= Math.exp(-dt * 2.2)
       ang += ((calm.matches ? 0 : -(0.35 + play * 2.4)) + vel) * dt
     }
@@ -446,7 +447,6 @@ gl_FragColor=vec4(col,1.);
   calm.addEventListener('change', wake, { signal })
   const visto = new IntersectionObserver(([e]) => {
     seen = e.isIntersecting
-    if (!seen) clip?.para()
     wake()
   })
   visto.observe(stage)
@@ -454,13 +454,19 @@ gl_FragColor=vec4(col,1.);
   sizer.observe(stage)
   size()
   // ---------- Reprodução automática ----------
-  // roteiro da chegada: [segundo, momento da cena]; o último trecho leva até a primeira experiência
-  let carregou = false,
-    limite = Infinity
+  // roteiro: [segundo, posição da página]; o último trecho leva até a primeira experiência
+  let carregou = false
   abre.pronto.then(() => {
+    if (fim) return
+    // desenha tudo uma vez antes de o disco chegar, para a primeira aparição dele não engasgar
+    pose(0)
+    disc.visible = true
+    abre.aquece()
+    gl.render(scene, cam)
     carregou = true
-    limite = performance.now() + 4000
+    wake()
   })
+  const carregada = () => carregou
   const roteiro = () => {
     const I = steps[0].getBoundingClientRect(),
       half = narrow ? stage.offsetHeight : 0,
@@ -468,44 +474,26 @@ gl_FragColor=vec4(col,1.);
       y0 = I.top + scrollY - half
     const b = steps[1].querySelector('[data-cartao]').getBoundingClientRect(),
       end = b.top + scrollY + b.height / 2 - (narrow ? (stage.offsetHeight + innerHeight) / 2 : innerHeight / 2)
-    const Y = (q) => y0 + q * run,
-      ini = [
-        [0, 0],
-        [3.4, 0.26],
-      ]
-    let m, t
-    if (clip?.pronta) {
-      t = 4 + clip.tela
-      m = [...ini.map(([a, q]) => [a, Y(q)]), ...trecho(4, Y(clip.inicio), t, Y(clip.fim))]
-    } else {
-      t = 9
-      m = [...ini, [4, 0.29], [6.8, 0.46], [9, 0.57]].map(([a, q]) => [a, Y(q)])
-    }
-    // sem um clipe que vá até o fim, ele caminha e coloca o disco no prato
-    if (!(clip?.pronta && clip.fim >= 1)) {
-      m.push(
-        ...[
-          [0.6, 0.61],
-          [3.4, 0.81],
-          [4.8, 0.92],
-          [5.8, 1],
-        ].map(([a, q]) => [t + a, Y(q)])
-      )
-      t += 5.8
-    }
-    return [...m, [t + 2.2, end]]
+    return [...[[0, 0], [3.2, 0.5], [4, 0.63], [6.4, 1]].map(([s, q]) => [s, y0 + q * run]), [9, end]]
   }
   auto = registra({
     roteiro,
+    faixa: () => {
+      const I = steps[0].getBoundingClientRect(),
+        y = I.top + scrollY - (narrow ? stage.offsetHeight : 0)
+      return [y, y + I.height - innerHeight + (narrow ? stage.offsetHeight : 0)]
+    },
+    // um gesto rápido para já no topo, com o disco ainda saindo da ilustração
+    porta: () => max(1, stage.parentNode.getBoundingClientRect().top + scrollY - innerHeight * 0.75),
+    pronta: carregada,
     aoMudar,
     aoSegurar,
     quando: () => {
       const v = steps[0].getBoundingClientRect().top - (narrow ? stage.offsetHeight : 0)
       return (
-        carregou &&
+        carregada() &&
         v <= innerHeight * 0.35 &&
-        v > -innerHeight * 0.5 &&
-        (!clip || clip.pronta || clip.falhou || performance.now() > limite)
+        v > -innerHeight * 0.5
       )
     },
     aoPular: () => {
@@ -542,7 +530,7 @@ gl_FragColor=vec4(col,1.);
       visto.disconnect()
       sizer.disconnect()
       auto.destroi()
-      abre.destroi()
+      voo.destroi()
       scene.traverse((o) => {
         o.geometry?.dispose()
         for (const m of [o.material].flat())

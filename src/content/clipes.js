@@ -1,20 +1,13 @@
 // Vídeos e sons das cenas animadas.
 //
 // Quando chegar um vídeo novo do Flow:
-//   1. rode scripts/clipe.sh com as partes em ordem (ex.: scripts/clipe.sh moto moto-1.mp4 1B.mp4);
+//   1. rode scripts/clipe.sh com as partes em ordem (ex.: scripts/clipe.sh cafe 2A.mp4 2B.mp4);
 //   2. ajuste aqui "duracao" (o script imprime), "tela" e "cena";
 //   3. ligue com ativo: true.
 // O som vem junto no próprio MP4. Sem o clipe, a cena usa a versão desenhada.
 //
 // cena: trecho da animação que o clipe cobre · duracao: segundos do arquivo · tela: segundos na reprodução automática
 export const CLIPES = {
-  moto: {
-    ativo: true,
-    arquivo: '/clipes/moto',
-    cena: [0.285, 1],
-    duracao: 11.75,
-    tela: 11.75,
-  },
   cafe: {
     ativo: true,
     arquivo: '/clipes/cafe',

@@ -5,7 +5,6 @@
         <img v-if="falhou" class="parada" src="/images/home/quarto.webp" :alt="ui.ariaRoom" />
         <template v-else>
           <canvas ref="tela" role="img" :aria-label="ui.cnAriaVinyl"></canvas>
-          <div ref="moldura" class="moldura" aria-hidden="true"></div>
           <p ref="dica" class="dica" aria-hidden="true">{{ ui.cnDrag }}</p>
         </template>
       </div>
@@ -15,7 +14,7 @@
             <p class="kick">{{ ui.expKicker }}</p>
             <h2>{{ ui.expTitle }}</h2>
             <p class="lead">{{ ui.cnVinylLead }}</p>
-            <ControlesCena v-if="!falhou" :ui="ui" :estado="estado" :segura="segura" :com-som="comSom" @pula="cena()?.pula()" @alterna="cena()?.alterna()" />
+            <ControlesCena v-if="!falhou" :ui="ui" :estado="estado" :segura="segura" @pula="cena()?.pula()" @alterna="cena()?.alterna()" />
           </div>
         </div>
         <div v-for="(t, i) in tracks" :key="t.n" class="passo">
@@ -45,7 +44,6 @@
 
 <script setup>
 import { ref } from 'vue'
-import { CLIPES } from '/src/content/clipes.js'
 import ControlesCena from './ControlesCena.vue'
 import { usaCena } from './usaCena.js'
 
@@ -54,10 +52,9 @@ const props = defineProps({
   tracks: { type: Array, required: true }, // da mais recente para a mais antiga, com "meses"
   stats: { type: Array, required: true },
 })
-const raiz = ref(null), palco = ref(null), tela = ref(null), moldura = ref(null), dica = ref(null), passos = ref(null)
+const raiz = ref(null), palco = ref(null), tela = ref(null), dica = ref(null), passos = ref(null)
 const estado = ref('idle')
 const segura = ref(0)
-const comSom = CLIPES.moto.ativo
 
 const { falhou, cena } = usaCena(raiz, async (saiu) => {
   const { montaVinil } = await import('/src/scenes/vinil.js')
@@ -66,13 +63,12 @@ const { falhou, cena } = usaCena(raiz, async (saiu) => {
     stage: palco.value,
     canvas: tela.value,
     hint: dica.value,
-    moldura: moldura.value,
     passos: [...passos.value.children],
     meses: props.tracks.map((t) => t.meses),
     aoMudar: (e) => (estado.value = e),
     aoSegurar: (v) => (segura.value = v),
   })
-})
+}, '400% 0px') // pronta antes do primeiro gesto: uma cena que ainda não montou não segura a página
 </script>
 
 <style scoped>
@@ -83,14 +79,13 @@ ul { list-style: none; padding: 0 }
 .palco { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: #0E1B2B }
 canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: grab }
 canvas.held { cursor: grabbing }
-.moldura { position: absolute; inset: 32px 40px; border: 3px solid #E6EAED; border-radius: 28px; box-shadow: 0 0 0 120px #0E1B2B; pointer-events: none }
 .dica { position: absolute; left: 50%; translate: -50%; bottom: 20px; white-space: nowrap; padding: 6px 18px; border-radius: 99px; background: #0E1B2B; border: 2px solid #E6EAED; font: 600 22px/1.1 'Caveat', cursive; pointer-events: none; opacity: 0; transition: opacity .4s }
 .parada { position: absolute; inset: 0; margin: auto; width: min(70%, 420px); max-height: 86%; object-fit: cover; border-radius: 20px; border: 3px solid #E6EAED }
 .passo { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; gap: 20px; padding: 48px 40px 48px 8px }
 h2 { font: 800 clamp(44px, 5.4vw, 76px)/.98 'Bricolage Grotesque', sans-serif; letter-spacing: -.02em; text-wrap: balance }
 .lead { font-size: 19px; color: #C3CED9; max-width: 30em }
 .kick { font: 500 14px 'JetBrains Mono', monospace; color: #2AC38B }
-.abertura { display: block; min-height: 0; height: 520vh; padding-top: 0; padding-bottom: 0 }
+.abertura { display: block; min-height: 0; height: 300vh; padding-top: 0; padding-bottom: 0 }
 .abertura.curta { height: auto }
 .pino { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; flex-direction: column; justify-content: center; gap: 20px }
 .cartao { background: #16273D; border: 2px solid #33414F; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 12px; transition: border-color .3s }
@@ -111,11 +106,10 @@ h2 { font: 800 clamp(44px, 5.4vw, 76px)/.98 'Bricolage Grotesque', sans-serif; l
 @media (max-width: 860px) {
   .trilho { display: block }
   .palco { height: 52vh; height: 52svh; z-index: 2; border-bottom: 2px solid #33414F }
-  .moldura { inset: 12px; border-radius: 20px }
   .dica { bottom: 4px; font-size: 20px; padding: 4px 14px }
   .passo { min-height: 54svh; padding: 28px 20px; max-width: 640px; margin: auto }
   .passo + .passo { margin-top: 14svh }
-  .abertura { height: 440svh; padding: 0 20px }
+  .abertura { height: 260svh; padding: 0 20px }
   .pino { top: 52svh; height: 48svh; gap: 12px }
   h2 { font-size: 38px }
   .cartao { padding: 20px }

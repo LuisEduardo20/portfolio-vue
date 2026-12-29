@@ -29,11 +29,9 @@ luis.eduardo</a>
 </div>
 </div>
 
-<div role="img" :aria-label="ui.ariaHero" style="position: relative; width: 100%; aspect-ratio: 1 / 1; border-radius: 28px; overflow: hidden; border: 3px solid #0E1B2B; box-shadow: 8px 8px 0 #0E1B2B">
-<img src="/images/home/hero.webp" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block">
-<img class="roda" src="/images/home/roda-traseira.webp" alt="" style="position: absolute; left: 15.625%; top: 70.02%; width: 18.164%; height: 18.164%">
-<img class="roda" src="/images/home/roda-dianteira.webp" alt="" style="position: absolute; left: 68.945%; top: 68.848%; width: 19.336%; height: 19.336%">
-<img src="/images/home/hero-frente.webp" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block">
+<div id="capa" role="img" :aria-label="ui.ariaHero" style="position: relative; width: 100%; aspect-ratio: 1 / 1; border-radius: 28px; overflow: hidden; border: 3px solid #0E1B2B; box-shadow: 8px 8px 0 #0E1B2B">
+<img src="/images/home/hero-inteiro.webp" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block">
+<img data-sol src="/images/home/sol.webp" alt="" style="position: absolute; left: 61.816%; top: 8.105%; width: 33.203%; height: 33.203%; display: block; visibility: hidden">
 </div>
 </section>
 
@@ -50,38 +48,9 @@ luis.eduardo</a>
 
 <CenaVinil :ui="ui" :tracks="tracksD" :stats="stats" />
 
-<CenaCafe :ui="ui">
-<div class="lp-pad mini" aria-hidden="true">
-<strong><svg width="32" height="32" viewBox="0 0 36 36"><circle cx="18" cy="18" r="17" fill="#0E1B2B"></circle><circle cx="18" cy="18" r="11" fill="none" stroke="#33414F" stroke-width="1.5"></circle><circle cx="18" cy="18" r="6" fill="#4C8DF2"></circle><circle cx="18" cy="18" r="1.6" fill="#E6EAED"></circle></svg>luis.eduardo</strong>
-<span>{{ ui.navFaixas }}</span><span class="aqui">{{ ui.navSingles }}</span><span>{{ ui.navContato }}</span>
-</div>
-<section id="singles" class="lp-pad" style="max-width: 1280px; margin: 0 auto; padding: 36px 40px 0; display: flex; flex-direction: column; gap: 28px">
-<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
-<div><p style="margin: 0 0 8px; font-family: 'JetBrains Mono', monospace; font-size: 14px; color: #1A5FC2">{{ ui.sgKicker }}</p>
-<h2 class="lp-h2s" tabindex="-1" style="outline: none; margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 40px; line-height: 1; letter-spacing: -0.02em">{{ ui.sgTitle }}</h2></div>
-<div role="tablist" :aria-label="ui.ariaFilter" style="display: flex; flex-wrap: wrap; gap: 8px">
-<template v-for="(f, fi) in filters" :key="fi"><button type="button" role="tab" :aria-selected="f.on" @click="cat = f.key" :style="`min-height: 40px; padding: 0 16px; border-radius: 999px; border: 2px solid #0E1B2B; background: ${f.bg}; color: #0E1B2B; font: 700 14px 'DM Sans', sans-serif; cursor: pointer`">{{f.label}}</button></template>
-</div>
-</div>
-<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 480px), 1fr)); gap: 16px">
-<template v-for="(pj, pji) in projects" :key="pji">
-<article class="single lp-single" style="display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 18px; align-items: start; padding: 16px; border: 2px solid #9FB0C2; border-radius: 18px">
-<button type="button" @click="selPIdx = pj.idx" :aria-label="`${ui.seeDetails}: ${pj.title}`" style="padding: 0; border: 0; background: none; cursor: pointer; display: block; width: 96px; height: 96px">
-<img :src="pj.img" :alt="`${ui.cover} ${pj.title}`" style="width: 96px; height: 96px; object-fit: cover; border: 2px solid #0E1B2B; border-radius: 12px; display: block">
-</button>
-<div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
-<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #33414F">{{pj.cat}}</span>
-<strong style="font-family: 'Bricolage Grotesque', sans-serif; font-size: 21px">{{pj.title}}</strong>
-<span style="font-size: 14px; line-height: 1.5; color: #33414F; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">{{pj.desc}}</span>
-<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding-top: 6px"><button type="button" @click="selPIdx = pj.idx" style="min-height: 36px; padding: 0 14px; border-radius: 999px; border: 2px solid #0E1B2B; background: none; color: #0E1B2B; font: 700 14px 'DM Sans', sans-serif; cursor: pointer">{{ ui.seeSleeveBtn }}</button><template v-if="pj.hasLink"><a :href="pj.href" style="display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 999px; color: #1A5FC2; font-weight: 700; font-size: 14px; text-decoration: none" target="_blank" rel="noopener noreferrer">{{ ui.listen }}</a></template><template v-if="pj.noLink"><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 6px 12px; border: 2px dashed #5A6878; border-radius: 999px">{{ ui.demoSoon }}</span></template></div>
-</div>
-</article>
-</template>
-</div>
-<template v-if="noProjects"><p style="margin: 0; font-family: 'Caveat', cursive; font-size: 30px; color: #1A5FC2">{{ ui.noProjects }}</p></template>
-</section>
-</CenaCafe>
-
+<CenaCafe :ui="ui" :linhas="bonus.map((b) => b.t)">
+<template #default="{ segue }"><VilaJogo @segue="segue" /></template>
+<template #lado>
 <section id="bonus" class="lp-pad" style="max-width: 1280px; margin: 0 auto; padding: 96px 40px 24px; display: flex; flex-direction: column; gap: 40px">
 <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
 <div><p style="margin: 0 0 8px; font-family: 'JetBrains Mono', monospace; font-size: 14px; color: #1A5FC2">{{ ui.bnKicker }}</p>
@@ -109,6 +78,8 @@ luis.eduardo</a>
 <p style="margin: 0; font-family: 'Caveat', cursive; font-size: 24px; color: #33414F">{{ ui.menuNote }}</p>
 </div>
 </section>
+</template>
+</CenaCafe>
 
 <template v-if="selP">
 <div style="position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 24px">
@@ -174,6 +145,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { BONUS, EXTRA, FILTERS, PROJECTS, TRACKS, UI_PT } from '/src/content/home.js'
 import CenaBonus from './cenas/CenaBonus.vue'
 import CenaCafe from './cenas/CenaCafe.vue'
+import VilaJogo from './cenas/VilaJogo.vue'
 import CenaVinil from './cenas/CenaVinil.vue'
 import { BONUS_EN, EXTRA_EN, FILTER_LABELS_EN, PROJECTS_EN, TRACKS_EN, UI_EN } from '/src/content/home.en.js'
 

@@ -625,7 +625,7 @@ export function montaBonus(botoes) {
   const paint = (c, t) => {
     const [w, h] = SIZE[c.n],
       r = c.el.getBoundingClientRect(),
-      q = min(1.25, (r.width * min(devicePixelRatio, 2)) / w) || 1,
+      q = min(1.25, (c.el.offsetWidth * min(devicePixelRatio, 2)) / w) || 1,
       W = Math.round(w * q),
       H = Math.round(h * q)
     if (c.cv.width !== W || c.cv.height !== H) {
@@ -638,14 +638,25 @@ export function montaBonus(botoes) {
     SCENES[c.n](c.x, c, t, t - c.fire, [clamp(c.lx + drift * 0.5, -1, 1), c.ly])
   }
   let id = 0,
-    prev = 0
+    prev = 0,
+    volta = 0
   const loop = (ms) => {
     id = 0
     const dt = min(0.1, (ms - prev) / 1000)
     prev = ms
-    let live = false
+    let live = false,
+      espera = false
     for (const c of cards) {
       if (!c.on) continue
+      // ainda dentro do monitor: um quadro parado basta
+      if (c.el.closest('[inert]')) {
+        if (c.frame < 0 && c.img.bg) {
+          c.frame = 1
+          paint(c, c.t || 0)
+        }
+        espera = true
+        continue
+      }
       live = true
       c.t = (c.t || 0) + (calm.matches ? 0 : dt)
       if (!calm.matches) {
@@ -661,6 +672,10 @@ export function montaBonus(botoes) {
       }
     }
     if (live && !calm.matches) kick()
+    else if (espera) {
+      clearTimeout(volta)
+      volta = setTimeout(kick, 200)
+    }
   }
   const kick = () => {
     if (!id && !fim && !document.hidden && !teste.manual) id = requestAnimationFrame(loop)
