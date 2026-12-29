@@ -1,4 +1,5 @@
-// Som da cena: cada fonte segue o que acontece na tela, em vez de um arquivo com hora para acabar.
+// Som da cena: uma música toca do começo ao fim, e por cima dela a água e o café seguem o que acontece na tela.
+// A música foi composta e sintetizada em scripts/cafe/musica.py.
 // A água é a gravação do vídeo do Luis, emendada em si mesma para não ter fim.
 import { registraMidia, som } from './som.js'
 import { limita, menosMovimento, suave } from './util.js'
@@ -14,11 +15,14 @@ const BATIDAS = [
   [18.12, [1720, 3380, 5240, 6900], 0.2, 0.09],
 ]
 
-export const criaTrilha = (url) => {
+export const criaTrilha = (url, urlMusica) => {
   const trilha = { acompanha() {}, gota() {}, ctx: null, geral: null }
   if (menosMovimento.matches) return trilha
   const arquivo = fetch(url).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status))))
   arquivo.catch(() => {})
+  const disco = fetch(urlMusica).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status))))
+  disco.catch(() => {})
+  let faixa = null, toca = null
   let ctx, geral, agua, cafe, sala, antes = 0, ultima = 0
 
   const emenda = (b) => {
@@ -66,11 +70,34 @@ export const criaTrilha = (url) => {
     for (let i = 0; i < n; i++) d[i] = p = p * 0.985 + (Math.random() * 2 - 1) * 0.05
     for (let i = 0, x = ctx.sampleRate / 2; i < x; i++) d[i] = d[i] * (i / x) + d[n - x + i] * (1 - i / x)
     sala = fonte(r, 1, 900)
+    disco.then((b) => ctx.decodeAudioData(b.slice(0))).then((b) => (faixa = b)).catch((e) => console.warn('Cena sem a música:', e.message))
     arquivo.then((b) => ctx.decodeAudioData(b.slice(0))).then((b) => {
       const s = emenda(b)
       agua = fonte(s, 1, 9000)
       cafe = fonte(s, 0.8, 3400)
     }).catch((e) => console.warn('Cena sem o som da água:', e.message))
+  }
+  // a música anda junto com o relógio da cena: entra no ponto certo mesmo se o som for ligado no meio
+  const paraMusica = () => {
+    if (!toca) return
+    const { s, g } = toca
+    toca = null
+    g.gain.cancelScheduledValues(ctx.currentTime)
+    g.gain.setTargetAtTime(0, ctx.currentTime, 0.1)
+    s.stop(ctx.currentTime + 0.6)
+  }
+  const musica = (t, ativa) => {
+    if (!faixa || ctx.state !== 'running') return
+    if (!ativa || t >= faixa.duration - 0.1) return paraMusica()
+    if (toca && Math.abs(ctx.currentTime - toca.t0 - t) < 0.6) return
+    paraMusica()
+    const s = ctx.createBufferSource(), g = ctx.createGain()
+    s.buffer = faixa
+    g.gain.value = 0
+    g.gain.setTargetAtTime(0.8, ctx.currentTime, 0.05)
+    s.connect(g).connect(geral)
+    s.start(0, t)
+    toca = { s, g, t0: ctx.currentTime - t }
   }
   const sino = (fs, dur, vol) => {
     const t = ctx.currentTime
@@ -105,9 +132,10 @@ export const criaTrilha = (url) => {
     if (!ctx) return
     const vai = (p, v, s) => p?.setTargetAtTime(v, ctx.currentTime, s)
     vai(geral.gain, som.audivel && ativa ? 1 : 0, 0.12)
+    musica(t, ativa)
     vai(sala, 0.05 * limita((21 - t) / 2), 0.3)
-    vai(agua, fluxo.agua * 0.9, 0.06)
-    vai(cafe, fluxo.cafe * 0.75, 0.05)
+    vai(agua, fluxo.agua * 0.6, 0.25)
+    vai(cafe, fluxo.cafe * 0.55, 0.15)
     if (ativa && ouve() && t > antes && t - antes < 0.5) for (const [q, ...b] of BATIDAS) if (antes < q && t >= q) sino(...b)
     antes = t
   }

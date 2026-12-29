@@ -18,7 +18,7 @@ const FAIXA = 64 // altura reservada para os botões, embaixo da tela
 export const formato = () => (innerWidth / innerHeight < 0.8 ? 'cel' : 'pc')
 
 export const montaCafe = ({ raiz, raiz2, video, video2, pagina, pagina2, texto, aoFrase, aoMudar, aoMudar2 }) => {
-  const f = formato(), F = FORMATOS[f], trilha = criaTrilha('/clipes/cafe-som.mp3'), fecha = new AbortController(), { signal } = fecha
+  const f = formato(), F = FORMATOS[f], trilha = criaTrilha('/clipes/cafe-som.mp3', '/clipes/cafe-musica.mp3'), fecha = new AbortController(), { signal } = fecha
   let raf = 0, W = 0, H = 0, vivo = true, zoom = {}, k1 = 0, k2 = 0
   const blobs = []
 
