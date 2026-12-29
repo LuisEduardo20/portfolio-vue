@@ -1,4 +1,5 @@
 // Peças da cena, todas modeladas em código
+import * as NAV from '/src/scenes/navegador.js'
 import * as T from 'three'
 import { balanco, comOnda, onda } from './fisica.js'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
@@ -257,6 +258,51 @@ export const balanca = () => {
   return g
 }
 
+// o que se passa na tela depois que ela acende: a janela abre, a página carrega e o conteúdo aparece · s: segundos desde que acendeu
+const telas = []
+export const telasProntas = () => Promise.all(telas)
+const janela = (g, pag, w, h, arquivo, tipo) => {
+  const cv = document.createElement('canvas'), x = cv.getContext('2d'), vila = arquivo && Object.assign(new Image(), { src: arquivo }), bh = tipo === 'app' ? 0 : h * NAV.BARRA[tipo]
+  const de = (s, a, b) => { const u = Math.max(0, Math.min(1, (s - a) / (b - a))); return u * u * (3 - 2 * u) }
+  if (vila) telas.push(vila.decode())
+  cv.width = w
+  cv.height = h
+  const tx = new T.CanvasTexture(cv)
+  tx.colorSpace = T.SRGBColorSpace
+  tx.anisotropy = 8
+  pag.material.map = tx
+  pag.material.color.set('#ffffff')
+  pag.visible = false
+  g.userData.acende = (s) => {
+    pag.visible = s > 0
+    if (s <= 0) return
+    const abre = de(s, 0, 0.35)
+    pag.material.opacity = Math.min(1, abre * 1.6)
+    pag.scale.setScalar(0.9 + 0.1 * abre)
+    if (tipo === 'bonus') {
+      x.save()
+      x.translate(0, bh)
+      NAV.esqueleto(x, w, h - bh, de(s, 0.25, 1.7), s > 1 && s < 4.7 ? (((s - 1) % 1.6) / 1.6) * 3 - 1 : 9)
+      x.restore()
+      NAV.barra(x, w, bh, NAV.ENDERECO.bonus)
+      NAV.linha(x, w, bh, bh, 0.12 * de(s, 0.3, 0.7) + 0.4 * de(s, 0.9, 2.2) + 0.33 * de(s, 2.6, 4.8))
+    } else {
+      const p = 0.3 * de(s, 0.35, 0.8) + 0.35 * de(s, 0.95, 1.5) + 0.35 * de(s, 1.6, 2.1), iris = de(s, 2.25, 2.8)
+      x.save()
+      x.translate(0, bh)
+      NAV.carregaVila(x, w, h - bh, p, s)
+      if (iris > 0) {
+        x.beginPath()
+        x.arc(w / 2, (h - bh) / 2, iris * Math.hypot(w, h) * 0.52, 0, 7)
+        x.clip()
+        x.drawImage(vila, 0, 0, w, h - bh)
+      }
+      x.restore()
+      if (bh) NAV.barra(x, w, bh, NAV.ENDERECO.vila)
+    }
+    tx.needsUpdate = true
+  }
+}
 export const VIDRO = { w: 4.1, h: 2.42, y: 2.12 }
 export const monitor = (vila) => {
   const g = new T.Group(), esc = preto({ roughness: 0.38 }), al = aco({ color: '#8d8f92', roughness: 0.42 })
@@ -317,12 +363,10 @@ const lista = computed(() =>
     })
   })
   const vid = malha(new T.PlaneGeometry(VIDRO.w, VIDRO.h), new T.MeshBasicMaterial({ map: cod, toneMapped: false }), 0, VIDRO.y, 0.083, false)
-  const pag = malha(new T.PlaneGeometry(VIDRO.w, VIDRO.h), new T.MeshBasicMaterial({ map: vila ? foto('/cafe3d/tela-pc.jpg', true) : null, color: '#ffffff', transparent: true, opacity: 0, toneMapped: false }), 0, VIDRO.y, 0.085, false)
+  const pag = malha(new T.PlaneGeometry(VIDRO.w, VIDRO.h), new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, toneMapped: false }), 0, VIDRO.y, 0.085, false)
   g.add(vid, pag)
-  g.userData.acende = (v) => {
-    pag.material.opacity = v
-    pag.visible = v > 0
-  }
+  if (vila) janela(g, pag, 1968, 1162, '/cafe3d/tela-pc.jpg', 'vila')
+  else g.userData.acende = () => (pag.visible = false)
   return g
 }
 
@@ -348,13 +392,10 @@ export const celular = (vila) => {
     x.fillStyle = '#E4502F'
     x.beginPath(), x.arc(w / 2, 1000, 88, 0, 7), x.fill()
   })
-  const plano = new T.PlaneGeometry(q.w, q.h), pag = malha(plano, new T.MeshBasicMaterial({ map: vila ? foto('/cafe3d/tela-cel.jpg', true) : null, transparent: true, opacity: 0, toneMapped: false }), 0, q.y, 0.052, false)
+  const plano = new T.PlaneGeometry(q.w, q.h), pag = malha(plano, new T.MeshBasicMaterial({ transparent: true, opacity: 0, toneMapped: false }), 0, q.y, 0.052, false)
   g.add(malha(plano, new T.MeshBasicMaterial({ map: espera, toneMapped: false }), 0, q.y, 0.0505, false), pag)
   pag.visible = false
-  g.userData.acende = (v) => {
-    pag.material.opacity = v
-    pag.visible = v > 0
-  }
+  if (vila) janela(g, pag, 922, 1944, '/cafe3d/tela-cel.jpg', 'app')
   return g
 }
 
@@ -391,10 +432,7 @@ export const monitorEmPe = (linhas) => {
   })
   const pag = malha(new T.PlaneGeometry(q.w, q.h), new T.MeshBasicMaterial({ color: COR.mist, transparent: true, opacity: 0, toneMapped: false }), 0, q.y, 0.085, false)
   g.add(malha(new T.PlaneGeometry(q.w, q.h), new T.MeshBasicMaterial({ map: capa, toneMapped: false }), 0, q.y, 0.083, false), pag)
-  g.userData.acende = (v) => {
-    pag.material.opacity = v
-    pag.visible = v > 0
-  }
+  janela(g, pag, Math.round((1640 * q.w) / q.h), 1640, null, 'bonus')
   return g
 }
 

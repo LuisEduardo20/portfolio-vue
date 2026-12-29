@@ -12,7 +12,7 @@
       </div>
     </div>
     <!-- o conteúdo fica dentro da tela do computador ou do celular da cena -->
-    <div ref="pagina" class="vidro" inert><slot /></div>
+    <div ref="pagina" class="vidro" inert><canvas v-show="!curto" ref="barra1" aria-hidden="true"></canvas><div class="site"><slot /></div></div>
     <ControlesCena class="nav" :class="{ alto: curto && estado === 'done' }" :ui="ui" :estado="estado" com-som :proximo="curto ? ui.cnNextScreenShort : ui.cnNextScreen" @volta="cena?.c1.volta()" @avanca="estado === 'done' ? segue() : cena?.c1.avanca()">
       <button v-if="estado === 'done'" type="button" class="rever" @click="cena?.c1.toca()">{{ ui.cnReplay }}</button>
     </ControlesCena>
@@ -20,14 +20,16 @@
   <!-- a troca de visão: a câmera vai para o monitor em pé, e a página segue na largura dele -->
   <section ref="raiz2" class="lado" inert :aria-label="ui.cnAriaSwitch">
     <div class="palco">
+      <i ref="linha2" class="linha2"></i>
       <div class="quadro" data-mostra="inicio">
         <img class="q-inicio" :src="`/clipes/cafe-${f}-fim.webp`" alt="" />
         <video ref="video2" muted playsinline preload="auto" aria-hidden="true"></video>
         <img class="q-fim" :src="`/clipes/troca-${f}-fim.webp`" alt="" />
       </div>
+      <canvas ref="barra2" class="barra2" aria-hidden="true"></canvas>
       <ControlesCena class="nav" :ui="ui" :estado="estado2" ultima @volta="cena?.c2.volta()" @avanca="cena?.c2.avanca()" />
     </div>
-    <div ref="pagina2" class="folha" inert><div class="miolo"><slot name="lado" /></div></div>
+    <div ref="pagina2" class="folha" inert><canvas ref="esq" class="esq" aria-hidden="true"></canvas><div class="miolo"><slot name="lado" /></div></div>
   </section>
 </template>
 
@@ -39,13 +41,14 @@ import ControlesCena from './ControlesCena.vue'
 
 defineProps({ ui: { type: Object, required: true } })
 const raiz = ref(null), raiz2 = ref(null), video = ref(null), video2 = ref(null), pagina = ref(null), pagina2 = ref(null), texto = ref(null)
+const barra1 = ref(null), barra2 = ref(null), esq = ref(null), linha2 = ref(null)
 const f = ref(formato()), frase = ref(0), estado = ref('idle'), estado2 = ref('idle'), cena = shallowRef(null), curto = ref(false)
 const segue = () => (menosMovimento.matches ? cena.value?.c2.avanca() : estado2.value === 'done' ? cena.value?.c2.avanca() : cena.value?.c2.toca())
 
 const monta = () => {
   curto.value = telaCheia()
   cena.value = montaCafe({
-    raiz: raiz.value, raiz2: raiz2.value, video: video.value, video2: video2.value, pagina: pagina.value, pagina2: pagina2.value, texto: texto.value,
+    raiz: raiz.value, raiz2: raiz2.value, video: video.value, video2: video2.value, pagina: pagina.value, pagina2: pagina2.value, barra1: barra1.value, barra2: barra2.value, esq: esq.value, linha2: linha2.value, texto: texto.value,
     aoFrase: (n) => (frase.value = n), aoMudar: (e) => (estado.value = e), aoMudar2: (e) => (estado2.value = e),
   })
 }
@@ -78,7 +81,7 @@ onBeforeUnmount(() => {
 /* a imagem parada do fim entra por cima do último quadro do vídeo */
 .quadro > .q-fim { transition: opacity .2s }
 .estreito { -webkit-mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent) }
-.vidro { position: absolute; z-index: 2; overflow: hidden; border-radius: 3px; opacity: 0; visibility: hidden; transition: opacity .35s, visibility .35s }
+.vidro { display: flex; flex-direction: column; position: absolute; z-index: 2; overflow: hidden; border-radius: 3px; opacity: 0; visibility: hidden; transition: opacity .35s, visibility .35s }
 .vidro.sim { opacity: 1; visibility: visible }
 .cheia .vidro { border-radius: 0 }
 .nav { position: absolute; z-index: 3; left: 0; right: 0; bottom: 10px; justify-content: center }
@@ -102,13 +105,23 @@ h2.on { opacity: 1; transform: none; visibility: visible }
 .folha :deep(section) { padding-top: 48px !important }
 @media (max-height: 479px) { .palco > .nav { justify-content: flex-start; padding-left: 10px } }
 .folha { position: relative; z-index: 2; background: #E6EAED; visibility: hidden; container-type: inline-size }
+.site { flex: 1; min-height: 0 }
+canvas { display: block; flex: none }
+.barra2, .linha2 { position: absolute; z-index: 1; visibility: hidden }
+.vazado > .barra2, .vazado > .linha2 { visibility: visible }
+.linha2 { background: #1a5fc2; transform-origin: 0 0 }
+.vazado > .linha2 { animation: termina .9s forwards }
+@keyframes termina { 0% { transform: scaleX(.85) } 50% { transform: none; opacity: 1 } 100% { transform: none; opacity: 0 } }
+/* fica por cima do conteúdo que chega: o esqueleto some quando a linha termina */
+.esq { position: absolute; z-index: 1; left: 0; top: 0; pointer-events: none }
+.sim > .esq { opacity: 0; transition: opacity .4s .45s }
 .folha.sim { visibility: visible }
-.miolo { opacity: 0; transition: opacity .35s }
-.sim > .miolo { opacity: 1 }
+.miolo { opacity: 0 }
+.sim > .miolo { opacity: 1; transition: opacity .4s .45s }
 @media (max-aspect-ratio: 4/5) {
   .cafe::after { background: linear-gradient(0deg, #0E1B2B 0, #0E1B2Bf2 20%, #0E1B2B99 32%, transparent 44%) }
   .texto { left: 20px; right: 20px; width: auto; top: 70%; bottom: 70px; gap: 12px; justify-content: flex-start }
   h2 { font-size: 29px }
 }
-@media (prefers-reduced-motion: reduce) { h2, .vidro, .miolo, .lado, .quadro > .q-fim { transition: none } .rever { display: none } }
+@media (prefers-reduced-motion: reduce) { h2, .vidro, .miolo, .esq, .lado, .quadro > .q-fim { transition: none } .rever { display: none } }
 </style>

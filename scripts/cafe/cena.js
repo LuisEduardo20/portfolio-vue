@@ -247,10 +247,9 @@ export const monta = (canvas, linhas = [], cel = false) => {
     // ---- ambiente
     planta.userData.vive(rel)
     quarto.userData.vive(rel)
-    const aceso = suave(t, 18.2, 18.9)
-    ;(cel ? fone : tela).userData.acende(aceso)
-    const aceso2 = suave(t, 23.6, 24.8)
-    tela2.userData.acende(aceso2)
+    const casaT = cel ? 18.3 : 17.9
+    ;(cel ? fone : tela).userData.acende(t - casaT)
+    tela2.userData.acende(t - 24)
     // ---- câmera
     const m = canais.map((f) => f(t)), livre = 1 - suave(t, 18.4, 20.4) + 0.6 * suave(t, 22.8, 24) * (1 - suave(t, 26, 28))
     const az = ((m[3] + mx * 5 * livre) * Math.PI) / 180, el = ((m[4] - my * 3 * livre) * Math.PI) / 180, d = Math.exp(m[5])

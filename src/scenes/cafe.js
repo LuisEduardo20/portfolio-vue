@@ -1,5 +1,6 @@
 // Cena do café: a cena 3D foi gravada em vídeo (scripts/cafe) e o arquivo inteiro baixa logo no começo da visita.
 // No fim, a câmera para diante da tela do computador ou do celular, e o conteúdo entra exatamente no lugar dela.
+import { BARRA, ENDERECO, barra, esqueleto, pinta } from './navegador.js'
 import { registra } from './palco.js'
 import { criaTrilha, fluxo } from './trilha.js'
 import { limita, menosMovimento, mistura as mix, suave } from './util.js'
@@ -17,7 +18,7 @@ const FAIXA = 64 // altura reservada para os botões, embaixo da tela
 
 export const formato = () => (innerWidth / innerHeight < 0.8 ? 'cel' : 'pc')
 
-export const montaCafe = ({ raiz, raiz2, video, video2, pagina, pagina2, texto, aoFrase, aoMudar, aoMudar2 }) => {
+export const montaCafe = ({ raiz, raiz2, video, video2, pagina, pagina2, barra1, barra2, esq, linha2, texto, aoFrase, aoMudar, aoMudar2 }) => {
   const f = formato(), F = FORMATOS[f], trilha = criaTrilha('/clipes/cafe-som.mp3', '/clipes/cafe-musica.mp3'), fecha = new AbortController(), { signal } = fecha
   let raf = 0, W = 0, H = 0, vivo = true, zoom = {}, k1 = 0, k2 = 0
   const blobs = []
@@ -53,7 +54,19 @@ export const montaCafe = ({ raiz, raiz2, video, video2, pagina, pagina2, texto, 
     for (const v of [video, video2]) Object.assign(v.parentNode.style, { width: `${cobre}px`, height: `${cobre / F.a}px` })
     Object.assign(pagina.style, { width: `${w}px`, height: `${h}px`, left: `${(W - w) / 2}px`, top: `${(H - h) / 2 - zoom.sobe}px` })
     // a página rola por baixo da cena, que tem um recorte no lugar do vidro: a moldura fica parada em volta
-    const palco = video2.parentNode.parentNode, P = palco.offsetHeight, w2 = l2 * F.pe.w, h2 = baixa ? P : (l2 / F.a) * F.pe.h, x2 = (W - w2) / 2, y2 = baixa ? 0 : (H - h2) / 2 - zoom.sobe2
+    const palco = video2.parentNode.parentNode, P = palco.offsetHeight, w2 = l2 * F.pe.w, t2 = baixa ? P : (l2 / F.a) * F.pe.h, x2 = (W - w2) / 2, y0 = baixa ? 0 : (H - t2) / 2 - zoom.sobe2
+    // a barra do navegador ocupa o alto do vidro; o recorte começa embaixo dela
+    const b1 = cheia ? 0 : h * BARRA.vila, b2 = baixa ? 36 : t2 * BARRA.bonus, y2 = y0 + b2, h2 = t2 - b2
+    if (b1) pinta(barra1, w, b1, (x, a, b) => barra(x, a, b, ENDERECO.vila))
+    pinta(barra2, w2, b2, (x, a, b) => barra(x, a, b, ENDERECO.bonus))
+    pinta(esq, w2, h2, (x, a, b) => {
+      esqueleto(x, a, b)
+      // o tom quente da última imagem do vídeo; vira a cor da página enquanto o esqueleto some
+      x.fillStyle = 'rgba(234, 228, 219, .55)'
+      x.fillRect(0, 0, a, b)
+    })
+    Object.assign(barra2.style, { left: `${x2}px`, top: `${y0}px` })
+    Object.assign(linha2.style, { left: `${x2}px`, top: `${y2}px`, width: `${w2}px`, height: `${b2 * 0.075}px` })
     palco.style.setProperty('--recorte', `path(evenodd, "M0 0H${W}V${P}H0ZM${x2} ${y2}V${y2 + h2}H${x2 + w2}V${y2}Z")`)
     Object.assign(pagina2.style, { width: `${w2}px`, minHeight: `${h2}px`, margin: `${y2 - P}px 0 ${P - y2 - h2}px ${x2}px` })
     for (const e of pagina2.querySelectorAll('[id], a, button')) e.style.scrollMargin = `${y2 + 8}px 0 ${H - y2 - h2 + 8}px`
@@ -76,6 +89,7 @@ export const montaCafe = ({ raiz, raiz2, video, video2, pagina, pagina2, texto, 
   const olho = new ResizeObserver(mede)
   olho.observe(raiz)
   mede()
+  document.fonts?.ready.then(() => vivo && mede())
 
   // ---------- reprodução ----------
   const roda = (v, t0, quadro, acabou) => {
