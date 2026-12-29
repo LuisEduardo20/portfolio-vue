@@ -104,7 +104,7 @@ export const irPara = (el) => {
     conclui(c)
   }
   // o que está dentro de uma tela da cena aparece com a cena inteira na janela
-  const casa = cenas.find((c) => c.cheia && c.el.contains(el)), y = () => casa?.topo() ?? el.getBoundingClientRect().top + scrollY, dono = cenas.find((c) => c.el === el)
+  const casa = cenas.find((c) => c.cheia && c.el.contains(el)), y = () => casa?.topo() ?? el.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(el).scrollMarginTop) || 0), dono = cenas.find((c) => c.el === el)
   if (dono && !dono.viu && !menosMovimento.matches) {
     for (const c of cenas) if (c !== dono && !c.vista && c.topo() < y()) conclui(c)
     dono.para()

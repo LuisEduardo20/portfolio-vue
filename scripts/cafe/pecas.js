@@ -359,12 +359,12 @@ export const celular = (vila) => {
 }
 
 // segundo monitor, girado em pé: espera com a capa das faixas bônus e depois vira a página
-export const VIDRO2 = { w: 2.42, h: 4.1, y: 2.4 }
+export const VIDRO2 = { w: 3, h: 4.1, y: 2.4 }
 export const monitorEmPe = (linhas) => {
   const q = VIDRO2, g = new T.Group(), al = aco({ color: '#8d8f92', roughness: 0.42 })
   g.add(malha(caixa(q.w + 0.09, q.h + 0.09, 0.09, 0.035), preto({ color: '#050505', roughness: 1, specularIntensity: 0.2 }), 0, q.y, 0.032, 'so'), malha(caixa(1.3, 2.2, 0.16, 0.07), preto({ roughness: 0.38 }), 0, q.y, -0.07))
   g.add(malha(caixa(0.34, 2.3, 0.07, 0.03), al, 0, 1.18, -0.2), malha(caixa(1.3, 0.05, 1.05, 0.024), al, 0, 0.026, -0.02))
-  const capa = tela(968, 1640, (x, w, h) => {
+  const capa = tela(Math.round((1640 * q.w) / q.h), 1640, (x, w, h) => {
     x.fillStyle = COR.navy
     x.fillRect(0, 0, w, h)
     const cx = w / 2, cy = 640

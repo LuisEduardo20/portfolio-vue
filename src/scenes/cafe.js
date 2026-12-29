@@ -6,10 +6,10 @@ import { limita, menosMovimento, mistura as mix, suave } from './util.js'
 
 const FIM = 22 // instante em que começa a troca de monitor
 const FRASES = [0, 3.4, 13, 16.6]
-// quadro do vídeo e lugar das telas nele, em frações do quadro: primeira tela (inteira) e monitor em pé (só a largura; ele passa da altura)
+// quadro do vídeo e lugar das telas nele, em frações do quadro: primeira tela e monitor em pé
 const FORMATOS = {
-  pc: { a: 4 / 3, tela: { w: 0.74, h: 0.5824 }, pe: { w: 0.51, alto: 4.1 / 2.42 } },
-  cel: { a: 9 / 16, tela: { w: 0.59, h: 0.7 }, pe: { w: 0.8, alto: 4.6 / 1.95 } },
+  pc: { a: 4 / 3, tela: { w: 0.74, h: 0.5824 }, pe: { w: 0.3293, h: 0.6 } },
+  cel: { a: 9 / 16, tela: { w: 0.59, h: 0.7 }, pe: { w: 0.6877, h: 0.74 } },
 }
 // no celular (e em qualquer janela muito baixa) a câmera entra até a tela da cena virar a tela inteira
 export const telaCheia = () => formato() === 'cel' || innerHeight < 480
@@ -44,15 +44,19 @@ export const montaCafe = ({ raiz, raiz2, video, video2, pagina, pagina2, texto, 
     H = raiz.clientHeight
     const cobre = Math.max(W, H * F.a), cheia = telaCheia(), baixo = cheia ? 0 : FAIXA, cima = cheia ? 0 : 28
     const l1 = cheia ? Math.max(W / F.tela.w, (H / F.tela.h) * F.a) * 1.01 : Math.min((W * 0.88) / F.tela.w, ((H - baixo - cima) / F.tela.h) * F.a)
-    const larg2 = Math.min(W, Math.max(Math.min(W * 0.94, 900), H / F.pe.alto))
-    const l2 = Math.max(cobre, larg2 / F.pe.w)
+    // monitor em pé: cabe inteiro, com a moldura; com o celular deitado não há altura, e ele passa da janela
+    const baixa = H < 480, cima2 = baixa ? 0 : f === 'cel' ? 12 : 24
+    const l2 = baixa ? (W * 0.66) / F.pe.w : Math.min((W * 0.93) / F.pe.w, ((H - FAIXA - cima2) / F.pe.h) * F.a)
     // desce: quanto o centro da tela sobe para dar lugar aos botões
-    zoom = { cobre, l1, l2, sobe: (baixo - cima) / 2 }
+    zoom = { cobre, l1, l2, sobe: (baixo - cima) / 2, sobe2: baixa ? 0 : (FAIXA - cima2) / 2 }
     const w = cheia ? W : l1 * F.tela.w, h = cheia ? H : (l1 / F.a) * F.tela.h
     for (const v of [video, video2]) Object.assign(v.parentNode.style, { width: `${cobre}px`, height: `${cobre / F.a}px` })
     Object.assign(pagina.style, { width: `${w}px`, height: `${h}px`, left: `${(W - w) / 2}px`, top: `${(H - h) / 2 - zoom.sobe}px` })
-    const w2 = l2 * F.pe.w
-    Object.assign(pagina2.style, { width: `${w2}px`, marginLeft: `${(W - w2) / 2}px` })
+    // a página rola por baixo da cena, que tem um recorte no lugar do vidro: a moldura fica parada em volta
+    const palco = video2.parentNode.parentNode, P = palco.offsetHeight, w2 = l2 * F.pe.w, h2 = baixa ? P : (l2 / F.a) * F.pe.h, x2 = (W - w2) / 2, y2 = baixa ? 0 : (H - h2) / 2 - zoom.sobe2
+    palco.style.setProperty('--recorte', `path(evenodd, "M0 0H${W}V${P}H0ZM${x2} ${y2}V${y2 + h2}H${x2 + w2}V${y2}Z")`)
+    Object.assign(pagina2.style, { width: `${w2}px`, minHeight: `${h2}px`, margin: `${y2 - P}px 0 ${P - y2 - h2}px ${x2}px` })
+    for (const e of pagina2.querySelectorAll('[id], a, button')) e.style.scrollMargin = `${y2 + 8}px 0 ${H - y2 - h2 + 8}px`
     poe1(k1)
     poe2(k2)
   }
@@ -67,7 +71,7 @@ export const montaCafe = ({ raiz, raiz2, video, video2, pagina, pagina2, texto, 
   const poe2 = (t) => {
     k2 = t
     const sai = suave(t, 0, 2), entra = suave(t, 4.2, 7)
-    aplica(video2, entra ? log(zoom.cobre, zoom.l2, entra) : log(zoom.l1, zoom.cobre, sai), zoom.sobe * (1 - sai))
+    aplica(video2, entra ? log(zoom.cobre, zoom.l2, entra) : log(zoom.l1, zoom.cobre, sai), zoom.sobe * (1 - sai) + zoom.sobe2 * entra)
   }
   const olho = new ResizeObserver(mede)
   olho.observe(raiz)
@@ -158,11 +162,13 @@ export const montaCafe = ({ raiz, raiz2, video, video2, pagina, pagina2, texto, 
     para: () => para2(),
     zera() {
       mostra(pagina2, false)
+      video2.parentNode.parentNode.classList.remove('vazado')
       poe2(0)
       video2.parentNode.dataset.mostra = 'inicio'
     },
     fim() {
       mostra(pagina2, true)
+      video2.parentNode.parentNode.classList.add('vazado')
       poe2(7.4)
       video2.parentNode.dataset.mostra = 'fim'
     },

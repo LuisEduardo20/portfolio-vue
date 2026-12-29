@@ -46,4 +46,5 @@ canvas { display: block; width: 100%; height: 100% }
 h3 { font: 800 clamp(24px, 2.3vw, 30px)/1.1 'Bricolage Grotesque', sans-serif }
 p { color: #33414F; max-width: 62ch; font-size: 16px; line-height: 1.55 }
 @media (max-width: 860px) { .linha { flex-direction: column } .bn { flex: none } }
+@container (max-width: 700px) { .linha { flex-direction: column } .bn { flex: none } }
 </style>

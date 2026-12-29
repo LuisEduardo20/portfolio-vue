@@ -18,11 +18,11 @@ const vai = (t, a, b) => {
 // louça que toca a mesa: treme rápido e para
 const treme = (t, t0, f = 34, a = 0.02) => (t > t0 ? a * Math.exp(-(t - t0) * 7) * Math.sin((t - t0) * f) : 0)
 const FONE = { x: -0.42, z: -0.75, giro: 0.1 }
-const TELA = { x: 2.7, z: -1.35, giro: -0.12 }, TELA2 = { x: 6.12, z: -0.52, giro: -0.42 }
+const TELA = { x: 2.7, z: -1.35, giro: -0.12 }, TELA2 = { x: 6.4, z: -0.45, giro: -0.42 }
 
 // cel: enquadramento de celular, em que a câmera termina no celular e não no monitor
 export const monta = (canvas, linhas = [], cel = false) => {
-  if (cel) Object.assign(P.VIDRO2, { w: 1.95, h: 4.6, y: 2.66 })
+  if (cel) Object.assign(P.VIDRO2, { w: 2.3, h: 4.4, y: 2.56 })
   const aoPingar = null
   const r = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' })
   r.localClippingEnabled = true
@@ -125,8 +125,8 @@ export const monta = (canvas, linhas = [], cel = false) => {
   ]
   const casa = cel ? FONE : TELA, V1 = cel ? P.VIDRO3 : P.VIDRO, Z1 = cel ? 0.052 : 0.085, alvoFim = V(0, V1.y, Z1).applyAxisAngle(V(0, 1, 0), casa.giro).add((cel ? fone : tela).position)
   const eixo = V(0, 1, 0), noVidro2 = (x, y) => V(x, y, 0.085).applyAxisAngle(eixo, TELA2.giro).add(tela2.position)
-  // parte da largura (ou altura) do quadro que o vidro ocupa quando a câmera chega
-  const CABE = cel ? 0.8 : 0.51
+  // parte da altura do quadro que o vidro em pé ocupa quando a câmera chega: sobra espaço para a moldura inteira
+  const CABE = cel ? 0.74 : 0.6
   let canais, W = 1, H = 1
   const mede = (w, h) => {
     W = w
@@ -144,8 +144,8 @@ export const monta = (canvas, linhas = [], cel = false) => {
     const q2 = P.VIDRO2, g2 = (TELA2.giro * 180) / Math.PI, m2 = noVidro2(0, q2.y), f2 = [m2.x, m2.y, m2.z, g2, 0]
     L.push([FIM + 0.1, ...f, Math.log(d1), 0],
       [24.1, cel ? 3 : 4.35, 2.05, -0.9, -13, 7, Math.max(Math.log(6.6 / 2 / tg), Math.log((cel ? 6.4 : 9.6) / 2 / (tg * a))), 0],
-      [26.2, m2.x, m2.y - 0.05, m2.z, g2 + 3, 3, Math.max(Math.log(6.2 / 2 / tg), Math.log(3.7 / 2 / (tg * a))), 0],
-      [FIM2 - 0.3, ...f2, Math.log(q2.w / CABE / 2 / (tg * a)), 0])
+      [26.2, m2.x, m2.y - 0.05, m2.z, g2 + 3, 3, Math.log((q2.h / CABE / 2 / tg) * 1.12), 0],
+      [FIM2 - 0.3, ...f2, Math.log(q2.h / CABE / 2 / tg), 0])
     canais = [1, 2, 3, 4, 5, 6, 7].map((i) => curve(L.map((k) => [k[0], k[i]])))
   }
 
@@ -232,7 +232,7 @@ export const monta = (canvas, linhas = [], cel = false) => {
     jarra.updateMatrixWorld()
     const nJ = jarra.userData.nivel(vol, aJ) + jarra.position.y
     const xv = vai(t, 16.7, 18.2)
-    xic.position.set(mix(0, cel ? 0.72 : 5.38, xv), 0.95 * Math.sin(Math.PI * limita((t - 16.7) / 1.5)) ** 1.0, mix(1.05, cel ? 0.1 : 0.95, xv))
+    xic.position.set(mix(0, 0.72, xv), 0.95 * Math.sin(Math.PI * limita((t - 16.7) / 1.5)) ** 1.0, mix(1.05, 0.1, xv))
     xic.rotation.z = -0.05 * Math.sin(limita((t - 16.7) / 1.5) * Math.PI * 2)
     xic.rotation.x = treme(t, 18.05)
     xic.rotation.z += treme(t, 18.1, 41, 0.014)

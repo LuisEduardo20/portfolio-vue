@@ -25,9 +25,9 @@
         <video ref="video2" muted playsinline preload="auto" aria-hidden="true"></video>
         <img class="q-fim" :src="`/clipes/troca-${f}-fim.webp`" alt="" />
       </div>
-      <ControlesCena v-show="estado2 !== 'done'" class="nav" :ui="ui" :estado="estado2" @volta="cena?.c2.volta()" @avanca="cena?.c2.avanca()" />
+      <ControlesCena class="nav" :ui="ui" :estado="estado2" ultima @volta="cena?.c2.volta()" @avanca="cena?.c2.avanca()" />
     </div>
-    <div ref="pagina2" class="folha" inert><slot name="lado" /></div>
+    <div ref="pagina2" class="folha" inert><div class="miolo"><slot name="lado" /></div></div>
   </section>
 </template>
 
@@ -79,7 +79,7 @@ onBeforeUnmount(() => {
 .quadro > .q-fim { transition: opacity .2s }
 .estreito { -webkit-mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent) }
 .vidro { position: absolute; z-index: 2; overflow: hidden; border-radius: 3px; opacity: 0; visibility: hidden; transition: opacity .35s, visibility .35s }
-.vidro.sim, .folha.sim { opacity: 1; visibility: visible }
+.vidro.sim { opacity: 1; visibility: visible }
 .cheia .vidro { border-radius: 0 }
 .nav { position: absolute; z-index: 3; left: 0; right: 0; bottom: 10px; justify-content: center }
 .nav.alto { top: max(10px, env(safe-area-inset-top)); bottom: auto; padding: 0 10px; justify-content: space-between; pointer-events: none }
@@ -91,13 +91,22 @@ onBeforeUnmount(() => {
 .frases { display: grid }
 h2 { margin: 0; grid-area: 1 / 1; font: 800 clamp(32px, 3.6vw, 52px)/1 'Bricolage Grotesque', sans-serif; letter-spacing: -.02em; text-wrap: balance; opacity: 0; transform: translateY(16px); transition: opacity .35s, transform .35s; visibility: hidden }
 h2.on { opacity: 1; transform: none; visibility: visible }
-.lado { position: relative; background: #0E1B2B; color: #0E1B2B; overflow: clip }
-.palco { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden }
-.folha { position: relative; z-index: 2; margin-top: -100vh; margin-top: -100svh; min-height: 100vh; min-height: 100svh; background: #E6EAED; opacity: 0; visibility: hidden; transition: opacity .35s, visibility .35s; container-type: inline-size }
+.lado { position: relative; display: flow-root; background: #0E1B2B; color: #0E1B2B; overflow: clip }
+.palco { position: sticky; z-index: 3; top: 0; height: 100vh; height: 100lvh; overflow: hidden; background: #0E1B2B; pointer-events: none }
+.palco.vazado { clip-path: var(--recorte) }
+.palco > .quadro { top: 50vh; top: 50svh }
+.palco > .nav { bottom: 10px; bottom: calc(100lvh - 100svh + 10px) }
+.palco > .nav :deep(button) { pointer-events: auto }
+.folha :deep(section) { padding-top: 48px !important }
+@media (max-height: 479px) { .palco > .nav { justify-content: flex-start; padding-left: 10px } }
+.folha { position: relative; z-index: 2; background: #E6EAED; visibility: hidden; container-type: inline-size }
+.folha.sim { visibility: visible }
+.miolo { opacity: 0; transition: opacity .35s }
+.sim > .miolo { opacity: 1 }
 @media (max-aspect-ratio: 4/5) {
   .cafe::after { background: linear-gradient(0deg, #0E1B2B 0, #0E1B2Bf2 20%, #0E1B2B99 32%, transparent 44%) }
   .texto { left: 20px; right: 20px; width: auto; top: 70%; bottom: 70px; gap: 12px; justify-content: flex-start }
   h2 { font-size: 29px }
 }
-@media (prefers-reduced-motion: reduce) { h2, .vidro, .folha, .quadro > .q-fim { transition: none } .rever { display: none } }
+@media (prefers-reduced-motion: reduce) { h2, .vidro, .miolo, .quadro > .q-fim { transition: none } .rever { display: none } }
 </style>
