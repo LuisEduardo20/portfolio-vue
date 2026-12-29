@@ -8,14 +8,16 @@ import { limita, menosMovimento, suave } from './util.js'
 export const fluxo = (t) => ({ agua: suave(t, 3.85, 4.15) * (1 - suave(t, 8.05, 8.3)), cafe: suave(t, 13.3, 13.5) * (1 - suave(t, 14.95, 15.15)) })
 
 // batidas: [tempo da cena, frequências, duração, volume]
-const BATIDAS = [
+const batidas = (pousa) => [
   [10.05, [410, 1130, 2240, 3610], 0.16, 0.1],
   [12.05, [1480, 2960, 4730], 0.11, 0.07],
   [16.75, [980, 2350, 3900], 0.12, 0.07],
-  [18.12, [1720, 3380, 5240, 6900], 0.2, 0.09],
+  [pousa, [1720, 3380, 5240, 6900], 0.2, 0.09],
 ]
 
-export const criaTrilha = (url, urlMusica) => {
+// pousa: quando a xícara encosta na mesa, ao lado do aparelho
+export const criaTrilha = (url, urlMusica, pousa) => {
+  const BATIDAS = batidas(pousa)
   const trilha = { acompanha() {}, gota() {}, ctx: null, geral: null }
   if (menosMovimento.matches) return trilha
   const arquivo = fetch(url).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status))))

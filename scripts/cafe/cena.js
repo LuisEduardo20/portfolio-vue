@@ -231,11 +231,12 @@ export const monta = (canvas, linhas = [], cel = false, pagina = null) => {
     jarra.rotation.x = treme(t, 16.7, 30, 0.012)
     jarra.updateMatrixWorld()
     const nJ = jarra.userData.nivel(vol, aJ) + jarra.position.y
-    const xv = vai(t, 16.7, 18.2)
-    xic.position.set(mix(0, 0.72, xv), 0.95 * Math.sin(Math.PI * limita((t - 16.7) / 1.5)) ** 1.0, mix(1.05, 0.1, xv))
-    xic.rotation.z = -0.05 * Math.sin(limita((t - 16.7) / 1.5) * Math.PI * 2)
-    xic.rotation.x = treme(t, 18.05)
-    xic.rotation.z += treme(t, 18.1, 41, 0.014)
+    // a xícara vai para perto de quem vai mostrar a vila: ao lado do celular ou do outro lado do monitor, junto ao mouse
+    const pousa = cel ? 18.2 : 18.6, dura = pousa - 16.7, xv = vai(t, 16.7, pousa)
+    xic.position.set(mix(0, cel ? 0.72 : 4, xv), (cel ? 0.95 : 1.05) * Math.sin(Math.PI * limita((t - 16.7) / dura)), mix(1.05, cel ? 0.1 : -0.3, xv))
+    xic.rotation.z = -0.05 * Math.sin(limita((t - 16.7) / dura) * Math.PI * 2)
+    xic.rotation.x = treme(t, pousa - 0.15)
+    xic.rotation.z += treme(t, pousa - 0.1, 41, 0.014)
     const nX = xic.userData.nivel(0.86 * servido) + xic.position.y
     bico.set(0.385, 1.06, 0).applyMatrix4(jarra.matrixWorld)
     fisica(t, rel, { fA, bA, angA: ang, pY, fC, bC: bico.clone(), angC: aJ, nJ, nX, cheiaJ: vol, cheiaX: servido })
