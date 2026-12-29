@@ -11,6 +11,8 @@ const FORMATOS = {
   pc: { a: 4 / 3, tela: { w: 0.74, h: 0.5824 }, pe: { w: 0.51, alto: 4.1 / 2.42 } },
   cel: { a: 9 / 16, tela: { w: 0.59, h: 0.7 }, pe: { w: 0.8, alto: 4.6 / 1.95 } },
 }
+// no celular (e em qualquer janela muito baixa) a câmera entra até a tela da cena virar a tela inteira
+export const telaCheia = () => formato() === 'cel' || innerHeight < 480
 const FAIXA = 64 // altura reservada para os botões, embaixo da tela
 
 export const formato = () => (innerWidth / innerHeight < 0.8 ? 'cel' : 'pc')
@@ -40,13 +42,13 @@ export const montaCafe = ({ raiz, raiz2, video, video2, pagina, pagina2, texto, 
   const mede = () => {
     W = raiz.clientWidth
     H = raiz.clientHeight
-    const cobre = Math.max(W, H * F.a), baixo = H < 480 ? 0 : FAIXA, cima = H < 480 ? 6 : f === 'cel' ? 14 : 28
-    const l1 = Math.min((W * (f === 'cel' ? 0.95 : 0.88)) / F.tela.w, ((H - baixo - cima) / F.tela.h) * F.a)
+    const cobre = Math.max(W, H * F.a), cheia = telaCheia(), baixo = cheia ? 0 : FAIXA, cima = cheia ? 0 : 28
+    const l1 = cheia ? Math.max(W / F.tela.w, (H / F.tela.h) * F.a) * 1.01 : Math.min((W * 0.88) / F.tela.w, ((H - baixo - cima) / F.tela.h) * F.a)
     const larg2 = Math.min(W, Math.max(Math.min(W * 0.94, 900), H / F.pe.alto))
     const l2 = Math.max(cobre, larg2 / F.pe.w)
     // desce: quanto o centro da tela sobe para dar lugar aos botões
     zoom = { cobre, l1, l2, sobe: (baixo - cima) / 2 }
-    const w = l1 * F.tela.w, h = (l1 / F.a) * F.tela.h
+    const w = cheia ? W : l1 * F.tela.w, h = cheia ? H : (l1 / F.a) * F.tela.h
     for (const v of [video, video2]) Object.assign(v.parentNode.style, { width: `${cobre}px`, height: `${cobre / F.a}px` })
     Object.assign(pagina.style, { width: `${w}px`, height: `${h}px`, left: `${(W - w) / 2}px`, top: `${(H - h) / 2 - zoom.sobe}px` })
     const w2 = l2 * F.pe.w

@@ -6,8 +6,8 @@
       <canvas tabindex="0" role="application" aria-label="Mapa da vila. Use as setas para andar, Enter para interagir e P para abrir a lista de projetos."></canvas>
       <div class="barra">
         <button data-lista>Projetos <span data-conta>0/4</span></button>
-        <button data-luz aria-label="Luz: Pôr do sol. Trocar a hora do dia">Pôr do sol</button>
-        <button data-som aria-pressed="false">Sem som</button>
+        <button data-luz aria-label="Luz: Pôr do sol. Trocar a hora do dia"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/></svg><span>Pôr do sol</span></button>
+        <button data-som aria-pressed="false" aria-label="Som"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5V5.5L7.5 9.5z" fill="currentColor"/><path class="liga" d="M15.5 9a4.5 4.5 0 0 1 0 6M18.2 6.3a8.2 8.2 0 0 1 0 11.4"/><path class="desliga" d="M16 9.5l5 5M21 9.5l-5 5"/></svg><span>Sem som</span></button>
       </div>
       <p class="area" aria-live="polite"></p>
       <div class="titulo">
@@ -36,14 +36,14 @@
         <h3>Faixas deste single</h3>
         <ul class="itens"></ul>
         <div class="prints"></div>
+        <button class="cheio fim" data-sai>Voltar para a vila</button>
       </article>
+      <!-- controles por toque, flutuando sobre o mapa -->
+      <div class="controle">
+        <div class="pad" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div>
+        <button data-a aria-label="A: interagir">A</button>
+      </div>
     </div>
-    </div>
-    <div v-once class="moldura">
-    <div class="controle">
-    <div class="pad" aria-hidden="true"><i></i><i></i></div>
-    <div class="ab"><button data-b aria-label="B: voltar">B</button><button data-a aria-label="A: interagir">A</button></div>
-  </div>
     </div>
   </section>
 </template>
@@ -69,7 +69,6 @@ onBeforeUnmount(() => {
 height:100%;position:relative;display:flex;flex-direction:column;overflow:hidden;background:#0e1b2b;color:#e6eaed;font:400 16px/1.55 'DM Sans',sans-serif;
 *{box-sizing:border-box;min-width:0}
 p,h2,h3,ul,figure{margin:0}
-.moldura{display:contents}
 [hidden]{display:none!important}
 --navy:#0e1b2b;--navy2:#16273d;--mist:#e6eaed;--ink:#33414f;--slate:#9fb0c2;--blue:#4c8df2;--fundo:#1a5fc2;--mint:#2ac38b;--desk:150px;
 button,.fala{-webkit-tap-highlight-color:transparent}
@@ -87,6 +86,9 @@ canvas{display:block;image-rendering:pixelated;touch-action:manipulation;cursor:
 kbd{font:600 13px/1 DM Sans,sans-serif;background:#f3f5f7;color:var(--navy);border-radius:5px;padding:5px 7px;box-shadow:0 2px 0 #7a8898}
 
 .barra{position:absolute;top:10px;right:10px;display:flex;gap:8px;transition:opacity .3s}
+.barra svg{display:none}
+[aria-pressed=false] .liga,[aria-pressed=true] .desliga{display:none}
+.fim{display:block;margin-top:28px!important}
 .barra button{background:var(--navy);border-color:#fff;border-radius:6px;padding:8px 12px;font-weight:600}
 [data-modo=titulo] .barra,[data-modo=lista] .barra,[data-modo=projeto] .barra{opacity:0;visibility:hidden}
 .area{position:absolute;top:10px;left:10px;height:44px;padding:0 16px;display:flex;align-items:center;font:400 25px/1 Pixel,DM Sans,sans-serif;background:#fff;color:var(--navy);border:3px solid var(--navy);border-radius:6px;transform:translateY(-70px);transition:transform .25s}
@@ -132,27 +134,34 @@ figcaption{font-size:14px;color:var(--slate);margin-top:6px}
 .controle{display:none}
 @media(pointer:coarse),(max-width:700px){
  .teclas{display:none}
- .controle{position:relative;z-index:1;display:flex;flex:none;width:100%;max-width:640px;justify-content:space-between;align-items:center;height:190px;padding:10px 22px max(14px,env(safe-area-inset-bottom));user-select:none;-webkit-user-select:none;touch-action:none}
- .pad{position:relative;width:152px;height:152px;border-radius:50%;background:#0e1b2bb3;touch-action:none}
- .pad i{position:absolute;inset:14px 52px;background:#eef2f6;border-radius:9px;box-shadow:0 4px 0 #7a8898}.pad i+i{inset:52px 14px;box-shadow:none;background:linear-gradient(#eef2f6,#d9e0e8)}
- .pad::after{content:'';position:absolute;z-index:1;inset:63px;border-radius:50%;background:#b8c4d2;transition:transform .08s}
- .pad[data-dir=c]::after{transform:translateY(-34px)}.pad[data-dir=b]::after{transform:translateY(34px)}.pad[data-dir=e]::after{transform:translateX(-34px)}.pad[data-dir=d]::after{transform:translateX(34px)}
- .ab{display:flex;gap:14px}
- .ab button{width:68px;height:68px;padding:0;border-radius:50%;border:0;font:400 38px/1 Pixel,DM Sans,sans-serif;background:#eef2f6;color:var(--navy);box-shadow:0 5px 0 #7a8898;touch-action:manipulation;transform:translateY(16px)}
- .ab [data-a]{background:var(--mint);box-shadow:0 5px 0 #14704f;transform:translateY(-12px)}
- .ab button:active{box-shadow:0 1px 0 #14704f;filter:brightness(.92)}
+ .controle{position:absolute;z-index:1;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:flex-end;padding:0 max(22px,env(safe-area-inset-right)) max(26px,env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left));pointer-events:none;user-select:none;-webkit-user-select:none;transition:opacity .2s}
+ .tela:not([data-modo=vila]) .controle{opacity:0;visibility:hidden}
+ .controle>*{pointer-events:auto;touch-action:none}
+ .pad{position:relative;width:144px;height:144px;border-radius:50%;background:#0e1b2ba6;border:2px solid #ffffff80}
+ .pad::before{content:'';position:absolute;inset:-22px;border-radius:50%}
+ .pad i{position:absolute;left:50%;top:50%;width:0;height:0;margin:-6px -10px;border:10px solid #0000;border-top-width:0;border-bottom:12px solid #fff;opacity:.75}
+ .pad i:nth-of-type(1){transform:translateY(-52px)}.pad i:nth-of-type(2){transform:rotate(90deg) translateY(-52px)}.pad i:nth-of-type(3){transform:rotate(180deg) translateY(-52px)}.pad i:nth-of-type(4){transform:rotate(270deg) translateY(-52px)}
+ .pad b{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:50%;background:#fff;box-shadow:0 3px 0 #7a8898;transition:transform .08s}
+ .pad[data-dir=c] b{transform:translateY(-26px)}.pad[data-dir=b] b{transform:translateY(26px)}.pad[data-dir=e] b{transform:translateX(-26px)}.pad[data-dir=d] b{transform:translateX(26px)}
+ .controle [data-a]{width:84px;height:84px;margin-bottom:30px;padding:0;border-radius:50%;border:3px solid #fff;font:400 44px/1 Pixel,DM Sans,sans-serif;background:var(--mint);color:var(--navy);box-shadow:0 5px 0 #0e1b2b80}
+ .controle [data-a]:active{transform:translateY(4px);box-shadow:none}
 }
 @container(max-width:600px){.encarte header{grid-template-columns:1fr}.capa{width:132px}}
 @container(max-width:480px){.lista li{flex-wrap:wrap}.lista li div{width:100%}.lista li button{flex:1}}
 @media(max-width:560px){
- .area{top:62px;font-size:22px;height:38px}.barra{left:10px;justify-content:space-between}
- .area:not(.sim){transform:translateX(-120%)}
-}
-@media(pointer:coarse) and (orientation:landscape) and (max-height:560px){
- .monitor{padding:0 150px}
- .controle{position:absolute;inset:auto 0 0;max-width:none;height:auto;padding:0 12px 14px;pointer-events:none}.controle>*{pointer-events:auto}
- .ab{flex-direction:column-reverse;gap:18px;padding-right:40px}.ab button,.ab [data-a]{transform:none}
+ .barra svg{display:block}.barra [data-luz],.barra [data-som]{width:44px;padding:0;display:grid;place-items:center}.barra [data-luz] span,.barra [data-som] span{display:none}
+ .barra{left:10px}.barra [data-lista]{margin-right:auto}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 }
+/* em tela cheia, a primeira linha é dos botões de seção da página */
+.cheia .vila{
+.barra{top:calc(max(10px,env(safe-area-inset-top)) + 52px)}
+.area{top:calc(max(10px,env(safe-area-inset-top)) + 104px)}
+.area:not(.sim){transform:translateX(calc(-100% - 14px))}
+.fala{bottom:max(18px,env(safe-area-inset-bottom))}
+.lista,.encarte{padding-bottom:max(28px,env(safe-area-inset-bottom))}
+@media(orientation:landscape){.barra{top:max(10px,env(safe-area-inset-top));left:50%;right:auto;transform:translateX(-50%)}.area{top:62px}.pad{width:124px;height:124px}.pad i{margin-block:-6px}.controle{padding-bottom:16px}}
+}
+.cheia:has(.tela:is([data-modo=lista],[data-modo=projeto]))>.nav{visibility:hidden}
 </style>

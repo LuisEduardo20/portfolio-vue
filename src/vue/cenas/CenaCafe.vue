@@ -1,5 +1,5 @@
 <template>
-  <section id="pausa" ref="raiz" class="cafe" :aria-label="ui.cnAriaCoffee">
+  <section id="pausa" ref="raiz" class="cafe" :class="{ cheia: curto }" :aria-label="ui.cnAriaCoffee">
     <div class="quadro" data-mostra="inicio">
       <img class="q-inicio" :src="`/clipes/cafe-${f}-inicio.webp`" alt="" />
       <video ref="video" muted playsinline preload="auto" aria-hidden="true"></video>
@@ -13,7 +13,7 @@
     </div>
     <!-- o conteúdo fica dentro da tela do computador ou do celular da cena -->
     <div ref="pagina" class="vidro" inert><slot /></div>
-    <ControlesCena class="nav" :ui="ui" :estado="estado" com-som :proximo="curto ? ui.cnNextScreenShort : ui.cnNextScreen" @volta="cena?.c1.volta()" @avanca="estado === 'done' ? segue() : cena?.c1.avanca()">
+    <ControlesCena class="nav" :class="{ alto: curto && estado === 'done' }" :ui="ui" :estado="estado" com-som :proximo="curto ? ui.cnNextScreenShort : ui.cnNextScreen" @volta="cena?.c1.volta()" @avanca="estado === 'done' ? segue() : cena?.c1.avanca()">
       <button v-if="estado === 'done'" type="button" class="rever" @click="cena?.c1.toca()">{{ ui.cnReplay }}</button>
     </ControlesCena>
   </section>
@@ -33,7 +33,7 @@
 
 <script setup>
 import { onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
-import { formato, montaCafe } from '/src/scenes/cafe.js'
+import { formato, montaCafe, telaCheia } from '/src/scenes/cafe.js'
 import { menosMovimento } from '/src/scenes/util.js'
 import ControlesCena from './ControlesCena.vue'
 
@@ -43,7 +43,7 @@ const f = ref(formato()), frase = ref(0), estado = ref('idle'), estado2 = ref('i
 const segue = () => (menosMovimento.matches ? cena.value?.c2.avanca() : estado2.value === 'done' ? cena.value?.c2.avanca() : cena.value?.c2.toca())
 
 const monta = () => {
-  curto.value = f.value === 'cel' || innerHeight < 480
+  curto.value = telaCheia()
   cena.value = montaCafe({
     raiz: raiz.value, raiz2: raiz2.value, video: video.value, video2: video2.value, pagina: pagina.value, pagina2: pagina2.value, texto: texto.value,
     aoFrase: (n) => (frase.value = n), aoMudar: (e) => (estado.value = e), aoMudar2: (e) => (estado2.value = e),
@@ -51,6 +51,7 @@ const monta = () => {
 }
 // girou o aparelho: troca para a gravação do outro formato
 const gira = () => {
+  curto.value = telaCheia()
   if (formato() === f.value) return
   f.value = formato()
   cena.value?.destroi()
@@ -79,7 +80,11 @@ onBeforeUnmount(() => {
 .estreito { -webkit-mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent) }
 .vidro { position: absolute; z-index: 2; overflow: hidden; border-radius: 3px; opacity: 0; visibility: hidden; transition: opacity .35s, visibility .35s }
 .vidro.sim, .folha.sim { opacity: 1; visibility: visible }
+.cheia .vidro { border-radius: 0 }
 .nav { position: absolute; z-index: 3; left: 0; right: 0; bottom: 10px; justify-content: center }
+.nav.alto { top: max(10px, env(safe-area-inset-top)); bottom: auto; padding: 0 10px; justify-content: space-between; pointer-events: none }
+.alto :deep(button) { pointer-events: auto }
+.alto .rever { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%) }
 .rever { min-height: 44px; padding: 0 16px; border: 0; background: none; color: #E6EAED; font: 700 15px 'DM Sans', sans-serif; cursor: pointer; text-shadow: 0 1px 6px #0E1B2B }
 .texto { position: absolute; z-index: 1; left: max(40px, calc(50vw - 660px)); top: 0; bottom: 0; width: min(30vw, 380px); display: flex; flex-direction: column; justify-content: center; gap: 24px; pointer-events: none }
 .kick { margin: 0; font: 500 14px 'JetBrains Mono', monospace; color: #2AC38B }
@@ -93,12 +98,6 @@ h2.on { opacity: 1; transform: none; visibility: visible }
   .cafe::after { background: linear-gradient(0deg, #0E1B2B 0, #0E1B2Bf2 20%, #0E1B2B99 32%, transparent 44%) }
   .texto { left: 20px; right: 20px; width: auto; top: 70%; bottom: 70px; gap: 12px; justify-content: flex-start }
   h2 { font-size: 29px }
-  .rever { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
-}
-@media (max-height: 479px) {
-  .nav { inset: 0 10px 0 auto; width: 104px; flex-direction: column; flex-wrap: nowrap; align-items: stretch; justify-content: center }
-  .nav :deep(button) { white-space: normal; padding: 4px 10px; font-size: 14px; border-radius: 16px }
-  .nav :deep(.ctl-som) { align-self: center }
 }
 @media (prefers-reduced-motion: reduce) { h2, .vidro, .folha, .quadro > .q-fim { transition: none } .rever { display: none } }
 </style>

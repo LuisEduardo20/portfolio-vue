@@ -128,7 +128,7 @@ $('[data-lista]').onclick = () => (modo === 'vila' ? abreLista() : modo === 'lis
 $('[data-fecha]').onclick = fechaLista
 $('[data-som]').onclick = (e) => {
   somLigado = som.alterna()
-  e.currentTarget.textContent = somLigado ? 'Som ligado' : 'Sem som'
+  e.currentTarget.querySelector('span').textContent = somLigado ? 'Som ligado' : 'Sem som'
   e.currentTarget.setAttribute('aria-pressed', somLigado)
 }
 
@@ -136,7 +136,7 @@ let hora = 0
 $('[data-luz]').onclick = (e) => {
   hora = (hora + 1) % 3
   jogo.luz(hora)
-  e.currentTarget.textContent = HORAS[hora]
+  e.currentTarget.querySelector('span').textContent = HORAS[hora]
   e.currentTarget.setAttribute('aria-label', `Luz: ${HORAS[hora]}. Trocar a hora do dia`)
   som.ok()
 }
@@ -207,12 +207,13 @@ const le = (e) => {
 pad.addEventListener('pointerdown', (e) => { dedo = e.pointerId; pad.setPointerCapture(dedo); le(e) })
 pad.addEventListener('pointermove', (e) => e.pointerId === dedo && le(e))
 for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) pad.addEventListener(n, (e) => { if (e.pointerId === dedo) { dedo = null; doPad(null) } })
-$('[data-a]').addEventListener('click', A)
-$('[data-b]').addEventListener('click', B)
+// no toque o A responde ao encostar: com outro dedo no direcional, o navegador não gera clique
+$('[data-a]').addEventListener('pointerdown', (e) => { e.preventDefault(); A() })
+$('[data-a]').addEventListener('click', (e) => e.detail === 0 && A())
 $('.controle').addEventListener('contextmenu', (e) => e.preventDefault())
 canvas.addEventListener('click', (e) => { const r = canvas.getBoundingClientRect(); jogo.toque(e.clientX - r.left, e.clientY - r.top) })
 
-const observa = new ResizeObserver(() => jogo.mede(tela.clientWidth, tela.clientHeight))
+const observa = new ResizeObserver(() => jogo.mede(tela.clientWidth, tela.clientHeight, getComputedStyle($('.controle')).display === 'none' || tela.clientHeight < 480 ? 0 : 190))
 observa.observe(tela)
 conta()
 // fora da tela, o jogo dorme

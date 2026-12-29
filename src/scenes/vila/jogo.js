@@ -19,7 +19,7 @@ export const criaJogo = (canvas, avisa, calmo) => {
   const amora = { x: inicio[0], y: inicio[1] + 1, ox: inicio[0], oy: inicio[1] + 1, k: 1, dir: 'c' }
   const visto = new Set(), piso = new Map(), notas = []
   const teclas = []
-  let W = 0, H = 0, esc = 1, dpr = 1, t = 0, abertura = true, travado = false, rota = null, aoFim = null, area = null, iris = 1, irisAlvo = 1, aposIris = null, camX = 0, camY = 0, marca = null, ladrilho = 0, tamanho = [0, 0]
+  let W = 0, H = 0, esc = 1, dpr = 1, t = 0, abertura = true, travado = false, rota = null, aoFim = null, area = null, iris = 1, irisAlvo = 1, aposIris = null, camX = 0, camY = 0, folga = 0, marca = null, ladrilho = 0, tamanho = [0, 0]
 
   const alguem = (a, b) => pessoas.find((p) => p.x === a && p.y === b)
   const livre = (a, b) => chaoLivre(a, b) && !alguem(a, b)
@@ -152,11 +152,13 @@ export const criaJogo = (canvas, avisa, calmo) => {
   const jogo = {
     visto,
     get area() { return area },
-    mede(larg, alt) {
-      tamanho = [larg, alt]
+    // pe: altura coberta pelos controles de toque; a vila rola um pouco mais para nada ficar escondido neles
+    mede(larg, alt, pe = 0) {
+      tamanho = [larg, alt, pe]
       dpr = window.devicePixelRatio || 1
       const quadros = abertura ? (larg < 560 ? 17 : 26) : larg < 560 ? 12 : larg < 900 ? 15 : 18
-      esc = Math.max(1, Math.round(Math.max((larg * dpr) / (quadros * T), (alt * dpr) / (A * T))))
+      esc = Math.max(1, Math.round((larg * dpr) / (quadros * T)), Math.ceil((alt * dpr) / (A * T)))
+      folga = abertura ? 0 : Math.round((pe * dpr) / esc)
       W = canvas.width = Math.ceil((larg * dpr) / esc)
       H = canvas.height = Math.ceil((alt * dpr) / esc)
       canvas.style.width = `${(W * esc) / dpr}px`
@@ -302,12 +304,14 @@ export const criaJogo = (canvas, avisa, calmo) => {
     }
     const prende = (v, max) => (max < 0 ? Math.round(max / 2) : Math.round(Math.max(0, Math.min(max, v))))
     camX = prende(fx - W / 2, L * T - W)
-    camY = prende(fy - H / 2, A * T - H)
+    camY = prende(fy - (H - folga * 0.4) / 2, A * T - H + folga)
     x.fillStyle = '#123f45'
     x.fillRect(0, 0, W, H)
     x.save()
     x.translate(-camX, -camY)
     x.drawImage(chaoPronto, 0, 0)
+    // depois da última fileira, a cerca viva continua
+    for (let y = A * T; y < camY + H; y += T) x.drawImage(chaoPronto, 0, (A - 1) * T, L * T, T, 0, y, L * T, T)
     const ve = (a, b, l, h) => a < camX + W && a + l > camX && b < camY + H && b + h > camY
     const q = Math.floor(t * 2)
     const luzNoChao = []
