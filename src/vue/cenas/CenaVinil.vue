@@ -14,7 +14,7 @@
             <p class="kick">{{ ui.expKicker }}</p>
             <h2>{{ ui.expTitle }}</h2>
             <p class="lead">{{ ui.cnVinylLead }}</p>
-            <ControlesCena v-if="!falhou" :ui="ui" :estado="estado" :segura="segura" @pula="cena()?.pula()" @alterna="cena()?.alterna()" />
+            <ControlesCena v-if="!falhou" :ui="ui" :estado="estado" @volta="cena()?.volta()" @avanca="cena()?.avanca()" />
           </div>
         </div>
         <div v-for="(t, i) in tracks" :key="t.n" class="passo">
@@ -54,7 +54,6 @@ const props = defineProps({
 })
 const raiz = ref(null), palco = ref(null), tela = ref(null), dica = ref(null), passos = ref(null)
 const estado = ref('idle')
-const segura = ref(0)
 
 const { falhou, cena } = usaCena(raiz, async (saiu) => {
   const { montaVinil } = await import('/src/scenes/vinil.js')
@@ -66,7 +65,6 @@ const { falhou, cena } = usaCena(raiz, async (saiu) => {
     passos: [...passos.value.children],
     meses: props.tracks.map((t) => t.meses),
     aoMudar: (e) => (estado.value = e),
-    aoSegurar: (v) => (segura.value = v),
   })
 }, '400% 0px') // pronta antes do primeiro gesto: uma cena que ainda não montou não segura a página
 </script>
@@ -85,9 +83,9 @@ canvas.held { cursor: grabbing }
 h2 { font: 800 clamp(44px, 5.4vw, 76px)/.98 'Bricolage Grotesque', sans-serif; letter-spacing: -.02em; text-wrap: balance }
 .lead { font-size: 19px; color: #C3CED9; max-width: 30em }
 .kick { font: 500 14px 'JetBrains Mono', monospace; color: #2AC38B }
-.abertura { display: block; min-height: 0; height: 300vh; padding-top: 0; padding-bottom: 0 }
+.abertura { display: block; min-height: 0; height: 100vh; height: 100svh; padding-top: 0; padding-bottom: 0 }
 .abertura.curta { height: auto }
-.pino { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; flex-direction: column; justify-content: center; gap: 20px }
+.pino { height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 20px }
 .cartao { background: #16273D; border: 2px solid #33414F; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 12px; transition: border-color .3s }
 .passo[data-ativo] .cartao { border-color: #2AC38B }
 .cartao h3 { font: 800 clamp(28px, 3vw, 40px)/1.05 'Bricolage Grotesque', sans-serif; letter-spacing: -.015em }
@@ -109,12 +107,12 @@ h2 { font: 800 clamp(44px, 5.4vw, 76px)/.98 'Bricolage Grotesque', sans-serif; l
   .dica { bottom: 4px; font-size: 20px; padding: 4px 14px }
   .passo { min-height: 54svh; padding: 28px 20px; max-width: 640px; margin: auto }
   .passo + .passo { margin-top: 14svh }
-  .abertura { height: 260svh; padding: 0 20px }
-  .pino { top: 52svh; height: 48svh; gap: 12px }
+  .abertura { height: 48svh; padding: 0 20px }
+  .pino { gap: 12px }
   h2 { font-size: 38px }
   .cartao { padding: 20px }
   .primeira { box-shadow: 6px 6px 0 #2AC38B }
   .lead { font-size: 17px }
 }
-@media (prefers-reduced-motion: reduce) { .abertura { height: 200vh } .passo, .dica, .cartao { transition: none } }
+@media (prefers-reduced-motion: reduce) { .passo, .dica, .cartao { transition: none } }
 </style>

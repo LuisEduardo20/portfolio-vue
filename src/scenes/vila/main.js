@@ -3,7 +3,7 @@ import { criaJogo } from './jogo.js'
 import { HORAS } from './luz.js'
 import { som } from './som.js'
 
-export const montaVila = (raiz, { segue: segueAPagina }) => {
+export const montaVila = (raiz) => {
 const $ = (s) => raiz.querySelector(s), fim = new AbortController(), { signal } = fim
 const menos = matchMedia('(prefers-reduced-motion:reduce)'), calmo = () => menos.matches
 const tela = $('.tela'), canvas = $('canvas'), caixa = $('.fala'), lista = $('.lista'), encarte = $('.encarte'), area = $('.area')
@@ -215,7 +215,6 @@ canvas.addEventListener('click', (e) => { const r = canvas.getBoundingClientRect
 const observa = new ResizeObserver(() => jogo.mede(tela.clientWidth, tela.clientHeight))
 observa.observe(tela)
 conta()
-$('[data-segue]').onclick = segueAPagina
 // fora da tela, o jogo dorme
 const olho = new IntersectionObserver(([e]) => { jogo.dorme = !e.isIntersecting; if (jogo.dorme) jogo.soltaTudo() })
 olho.observe(raiz)

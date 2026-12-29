@@ -1,4 +1,4 @@
-<!-- A vila em pixel art que aparece no monitor e depois ocupa a janela. O jogo mexe no próprio HTML, por isso v-once. -->
+<!-- A vila em pixel art que aparece no monitor ou no celular da cena. O jogo mexe no próprio HTML, por isso v-once. -->
 <template>
   <section id="singles" ref="raiz" class="vila" aria-label="Projetos pessoais: Vila Lado A">
     <div v-once class="monitor">
@@ -17,7 +17,6 @@
         <button data-direto>Só ver a lista</button>
         <p class="teclas"><span><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> andar</span><span><kbd>Enter</kbd> interagir</span><span><kbd>Esc</kbd> voltar</span><span><kbd>P</kbd> projetos</span><span><kbd>L</kbd> luz</span><span>ou clique no mapa</span></p>
       </div>
-      <button class="segue" data-segue>Ir para o outro monitor →</button>
       <div class="fala" hidden><b></b><p aria-hidden="true"></p><span class="oculto" aria-live="polite"></span><button aria-label="Continuar"></button></div>
       <div class="lista" role="dialog" aria-label="Lista de projetos" hidden>
         <h2>Aonde o Luis vai?</h2>
@@ -52,12 +51,11 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 
-const emit = defineEmits(['segue'])
 const raiz = ref(null)
 let vila = null, saiu = false
 onMounted(async () => {
   const { montaVila } = await import('/src/scenes/vila/main.js')
-  if (!saiu) vila = montaVila(raiz.value, { segue: () => emit('segue') })
+  if (!saiu) vila = montaVila(raiz.value)
 })
 onBeforeUnmount(() => {
   saiu = true
@@ -68,7 +66,7 @@ onBeforeUnmount(() => {
 <style lang="scss">
 @font-face{font-family:Pixel;src:url(/vila/pixel.woff2);font-display:swap}
 .vila{
-height:100vh;height:100svh;position:relative;display:flex;flex-direction:column;overflow:hidden;background:#0e1b2b;color:#e6eaed;font:400 16px/1.55 'DM Sans',sans-serif;
+height:100%;position:relative;display:flex;flex-direction:column;overflow:hidden;background:#0e1b2b;color:#e6eaed;font:400 16px/1.55 'DM Sans',sans-serif;
 *{box-sizing:border-box;min-width:0}
 p,h2,h3,ul,figure{margin:0}
 .moldura{display:contents}
@@ -96,7 +94,7 @@ kbd{font:600 13px/1 DM Sans,sans-serif;background:#f3f5f7;color:var(--navy);bord
 .titulo{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;background:radial-gradient(60% 60% at 50% 50%,#0e1b2bb3,#0e1b2b26);transition:opacity .35s,visibility .35s}
 .tela:not([data-modo=titulo]) .titulo{opacity:0;visibility:hidden}
 .titulo p{font:400 32px/1.1 Pixel,DM Sans,sans-serif}
-.nome{font:400 clamp(64px,10vw,132px)/.85 Pixel,DM Sans,sans-serif;color:#fff;text-shadow:0 5px 0 var(--fundo),0 9px 0 var(--navy);margin-bottom:22px}
+.nome{font:400 clamp(44px,17cqw,132px)/.85 Pixel,DM Sans,sans-serif;color:#fff;text-shadow:0 5px 0 var(--fundo),0 9px 0 var(--navy);margin-bottom:22px}
 .titulo button{min-width:200px;font-size:17px;padding:14px 20px}
 .titulo button:not(.cheio){background:var(--navy);border-color:#fff}
 
@@ -151,12 +149,10 @@ figcaption{font-size:14px;color:var(--slate);margin-top:6px}
  .area:not(.sim){transform:translateX(-120%)}
 }
 @media(pointer:coarse) and (orientation:landscape) and (max-height:560px){
- .monitor{padding:0 176px}
+ .monitor{padding:0 150px}
  .controle{position:absolute;inset:auto 0 0;max-width:none;height:auto;padding:0 12px 14px;pointer-events:none}.controle>*{pointer-events:auto}
  .ab{flex-direction:column-reverse;gap:18px;padding-right:40px}.ab button,.ab [data-a]{transform:none}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-.segue{position:absolute;right:10px;bottom:10px;background:var(--navy);border-color:#fff;border-radius:6px}
-[data-modo=fala] .segue,[data-modo=lista] .segue,[data-modo=projeto] .segue{visibility:hidden}
 }
 </style>

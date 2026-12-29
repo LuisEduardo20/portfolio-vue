@@ -1,12 +1,12 @@
 // Seção de experiências: toca-discos 3D em que cada empresa é uma faixa do disco.
 import * as T from 'three'
 import { criaAbertura } from './abertura.js'
-import { registra } from './autoplay.js'
+import { registra } from './palco.js'
 import { criaVoo } from './voo.js'
 import { limita as clamp, menosMovimento as calm, mistura as mix, suave as ease, teste } from './util.js'
 
 // passos: seções que rolam ao lado do palco (abertura, uma por empresa, fim) · meses: tempo em cada empresa
-export function montaVinil({ stage, canvas, hint, passos: steps, meses, aoMudar, aoSegurar }) {
+export function montaVinil({ stage, canvas, hint, passos: steps, meses, aoMudar }) {
   const V = (x, y, z) => new T.Vector3(x, y, z),
     { PI, min, max, sin, cos, acos, atan2, hypot, abs } = Math
   const fecha = new AbortController(),
@@ -238,6 +238,8 @@ gl_FragColor=vec4(col,1.);
 
   // ---------- Rolagem ----------
   let fim = false,
+    abertura = 0, // 0: o disco ainda não chegou · 1: já está tocando
+    relogio = 0,
     auto = null,
     goal = -1,
     p = -1,
@@ -262,23 +264,18 @@ gl_FragColor=vec4(col,1.);
       const b = (e.querySelector('[data-cartao]') || e).getBoundingClientRect()
       return b.top + b.height / 2
     })
-    const I = steps[0].getBoundingClientRect(),
-      half = narrow ? s.height : 0,
-      run = I.height - (innerHeight - half),
-      done = clamp((half - I.top) / run)
-    m[0] = y + (1 - done) * run
-    if (done >= 1) m[0] = I.bottom - (innerHeight - half) / 2
     const antes = goal
     goal = m.length - 1
-    if (done < 1) goal = done - 1
+    // a abertura anda pelo relógio; as faixas, pela rolagem
+    if (abertura < 1) goal = abertura - 1
     else
       for (let i = 1; i < m.length; i++)
         if (y < m[i]) {
-          goal = i - 1 + (y - m[i - 1]) / (m[i] - m[i - 1])
+          goal = max(0, i - 1 + (y - m[i - 1]) / (m[i] - m[i - 1]))
           break
         }
 
-    voo.leva()
+    voo.leva(abertura > 0)
     if (voo.noAr) {
       p = goal
       ang = -voo.giro
@@ -454,7 +451,6 @@ gl_FragColor=vec4(col,1.);
   sizer.observe(stage)
   size()
   // ---------- Reprodução automática ----------
-  // roteiro: [segundo, posição da página]; o último trecho leva até a primeira experiência
   let carregou = false
   abre.pronto.then(() => {
     if (fim) return
@@ -466,46 +462,49 @@ gl_FragColor=vec4(col,1.);
     carregou = true
     wake()
   })
-  const carregada = () => carregou
-  const roteiro = () => {
-    const I = steps[0].getBoundingClientRect(),
-      half = narrow ? stage.offsetHeight : 0,
-      run = I.height - (innerHeight - half),
-      y0 = I.top + scrollY - half
-    const b = steps[1].querySelector('[data-cartao]').getBoundingClientRect(),
-      end = b.top + scrollY + b.height / 2 - (narrow ? (stage.offsetHeight + innerHeight) / 2 : innerHeight / 2)
-    return [...[[0, 0], [3.2, 0.5], [4, 0.63], [6.4, 1]].map(([s, q]) => [s, y0 + q * run]), [9, end]]
+  const topo = () => stage.parentNode.getBoundingClientRect().top + scrollY
+  const vai = (v) => {
+    abertura = v
+    read()
+    if (v < 1) p = goal
   }
+  // o disco deita e pousa mais devagar do que a agulha desce: [segundo, ponto da abertura]
+  const RITMO = [[0, 0], [2.6, 0.5], [3.3, 0.63], [5.4, 1]]
   auto = registra({
-    roteiro,
-    faixa: () => {
-      const I = steps[0].getBoundingClientRect(),
-        y = I.top + scrollY - (narrow ? stage.offsetHeight : 0)
-      return [y, y + I.height - innerHeight + (narrow ? stage.offsetHeight : 0)]
+    el: document.getElementById('faixas'),
+    topo,
+    chega: 1500,
+    porta: () => max(1, topo() - innerHeight * 0.72),
+    antes: () => 0,
+    // primeira experiência, no meio do espaço livre
+    depois: () => {
+      const b = steps[1].querySelector('[data-cartao]').getBoundingClientRect()
+      const cima = narrow ? stage.offsetHeight : 0,
+        folga = innerHeight - cima - b.height
+      // cartão mais alto que o espaço: mostra o começo dele
+      return b.top + scrollY - cima - max(folga / 2, 16)
     },
-    // um gesto rápido para já no topo, com o disco ainda saindo da ilustração
-    porta: () => max(1, stage.parentNode.getBoundingClientRect().top + scrollY - innerHeight * 0.75),
-    pronta: carregada,
+    pronta: () => carregou,
+    toca(acabou) {
+      let t = 0, antes = 0
+      const passo = (n) => {
+        t += antes ? min(0.12, (n - antes) / 1000) : 0
+        antes = n
+        const i = max(1, RITMO.findIndex(([s]) => s >= t)), [a, x] = RITMO[i - 1], [b, y] = RITMO[i]
+        vai(t >= 5.4 ? 1 : x + ((y - x) * (t - a)) / (b - a))
+        if (t < 6) relogio = requestAnimationFrame(passo)
+        else acabou()
+      }
+      relogio = requestAnimationFrame(passo)
+    },
+    para: () => cancelAnimationFrame(relogio),
+    zera: () => vai(0),
+    fim: () => vai(1),
     aoMudar,
-    aoSegurar,
-    quando: () => {
-      const v = steps[0].getBoundingClientRect().top - (narrow ? stage.offsetHeight : 0)
-      return (
-        carregada() &&
-        v <= innerHeight * 0.35 &&
-        v > -innerHeight * 0.5
-      )
-    },
-    aoPular: () => {
-      scrollTo({ top: roteiro().at(-1)[1], behavior: 'instant' })
-      read()
-      p = goal
-      wake()
-      stage.animate([{ opacity: 0 }, { opacity: 1 }], 350)
-    },
   })
 
-  teste.vinil = (t = 1) => {
+  teste.vinil = (t = 1, o) => {
+    if (o !== undefined) abertura = o
     read()
     p = goal
     ang = -t
@@ -515,14 +514,9 @@ gl_FragColor=vec4(col,1.);
     return p
   }
   return {
-    alterna: auto.alterna,
-    pula: auto.pula,
-    deNovo() {
-      scrollTo({ top: roteiro()[0][1], behavior: 'instant' })
-      read()
-      p = goal
-      setTimeout(() => fim || auto.toca(), 250)
-    },
+    avanca: auto.avanca,
+    volta: auto.volta,
+    deNovo: auto.toca,
     destroi() {
       fim = true
       cancelAnimationFrame(raf)

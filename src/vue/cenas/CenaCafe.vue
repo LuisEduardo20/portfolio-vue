@@ -1,103 +1,104 @@
 <template>
-  <section id="pausa" ref="raiz" class="cafe" :class="{ parado: falhou }">
-    <div ref="palco" class="palco">
-      <img v-if="falhou" class="parada" src="/images/home/quarto.webp" :alt="ui.ariaRoom" />
-      <canvas v-else ref="tela" role="img" :aria-label="ui.cnAriaCoffee"></canvas>
-      <div ref="texto" class="texto">
-        <p class="kick">{{ ui.cnCoffeeKicker }}</p>
-        <div class="frases">
-          <h2 v-for="(f, i) in ui.cnCoffeeLines" :key="i" :class="{ on: i === frase }">{{ f }}</h2>
-        </div>
-        <ControlesCena v-if="!falhou" :ui="ui" :estado="estado" :segura="segura" com-som @pula="cena()?.pula()" @alterna="cena()?.alterna()" />
+  <section id="pausa" ref="raiz" class="cafe" :aria-label="ui.cnAriaCoffee">
+    <div class="quadro" data-mostra="inicio">
+      <img class="q-inicio" :src="`/clipes/cafe-${f}-inicio.webp`" alt="" />
+      <video ref="video" muted playsinline preload="auto" aria-hidden="true"></video>
+      <img class="q-fim" :src="`/clipes/cafe-${f}-fim.webp`" alt="" />
+    </div>
+    <div ref="texto" class="texto" aria-hidden="true">
+      <p class="kick">{{ ui.cnCoffeeKicker }}</p>
+      <div class="frases">
+        <h2 v-for="(t, i) in ui.cnCoffeeLines" :key="i" :class="{ on: i === frase }">{{ t }}</h2>
       </div>
     </div>
+    <!-- o conteúdo fica dentro da tela do computador ou do celular da cena -->
+    <div ref="pagina" class="vidro" inert><slot /></div>
+    <ControlesCena class="nav" :ui="ui" :estado="estado" com-som :proximo="curto ? ui.cnNextScreenShort : ui.cnNextScreen" @volta="cena?.c1.volta()" @avanca="estado === 'done' ? segue() : cena?.c1.avanca()">
+      <button v-if="estado === 'done'" type="button" class="rever" @click="cena?.c1.toca()">{{ ui.cnReplay }}</button>
+    </ControlesCena>
   </section>
-  <!-- o site que aparece dentro do monitor e depois ocupa a janela inteira -->
-  <div ref="pagina" class="pagina" :class="{ parado: falhou }"><slot :segue="segue" /></div>
-  <!-- a troca de visão: a câmera recua e vai para o monitor em pé -->
-  <section ref="troca" class="troca" :class="{ parado: falhou }" :aria-label="ui.cnAriaSwitch">
-    <div ref="palco2" class="palco">
-      <div ref="texto2" class="texto2">
-        <ControlesCena :ui="ui" :estado="estado2" :segura="segura2" com-som @pula="cena()?.pula2()" @alterna="cena()?.alterna2()" />
+  <!-- a troca de visão: a câmera vai para o monitor em pé, e a página segue na largura dele -->
+  <section ref="raiz2" class="lado" :aria-label="ui.cnAriaSwitch">
+    <div class="palco">
+      <div class="quadro" data-mostra="inicio">
+        <img class="q-inicio" :src="`/clipes/cafe-${f}-fim.webp`" alt="" />
+        <video ref="video2" muted playsinline preload="auto" aria-hidden="true"></video>
+        <img class="q-fim" :src="`/clipes/troca-${f}-fim.webp`" alt="" />
       </div>
+      <ControlesCena v-show="estado2 !== 'done'" class="nav" :ui="ui" :estado="estado2" @volta="cena?.c2.volta()" @avanca="cena?.c2.avanca()" />
     </div>
+    <div ref="pagina2" class="folha" inert><slot name="lado" /></div>
   </section>
-  <div ref="pagina2" class="pagina pagina2" tabindex="-1" :class="{ parado: falhou }"><slot name="lado" /></div>
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
+import { formato, montaCafe } from '/src/scenes/cafe.js'
+import { menosMovimento } from '/src/scenes/util.js'
 import ControlesCena from './ControlesCena.vue'
-import { usaCena } from './usaCena.js'
 
-const props = defineProps({ ui: { type: Object, required: true }, linhas: { type: Array, default: () => [] } })
-const raiz = ref(null), palco = ref(null), tela = ref(null), texto = ref(null), pagina = ref(null)
-const frase = ref(0)
-const estado = ref('idle')
-const segura = ref(0)
-const troca = ref(null), palco2 = ref(null), texto2 = ref(null), pagina2 = ref(null)
-const estado2 = ref('idle'), segura2 = ref(0)
-const segue = () => (cena() ? cena().segue() : pagina2.value.scrollIntoView())
+defineProps({ ui: { type: Object, required: true } })
+const raiz = ref(null), raiz2 = ref(null), video = ref(null), video2 = ref(null), pagina = ref(null), pagina2 = ref(null), texto = ref(null)
+const f = ref(formato()), frase = ref(0), estado = ref('idle'), estado2 = ref('idle'), cena = shallowRef(null), curto = ref(false)
+const segue = () => (menosMovimento.matches ? cena.value?.c2.avanca() : estado2.value === 'done' ? cena.value?.c2.avanca() : cena.value?.c2.toca())
 
-const { falhou, cena } = usaCena(raiz, async (saiu) => {
-  // montar o café é pesado: espera o disco terminar de pousar
-  const { tocandoAgora } = await import('/src/scenes/autoplay.js')
-  while (tocandoAgora() && !saiu()) await new Promise((ok) => setTimeout(ok, 200))
-  const { montaCafe3d } = await import('/src/scenes/cafe3d/index.js')
-  if (saiu()) return null
-  return montaCafe3d({
-    box: raiz.value,
-    stage: palco.value,
-    cv: tela.value,
-    txt: texto.value,
-    page: pagina.value,
-    troca: troca.value,
-    palco2: palco2.value,
-    txt2: texto2.value,
-    page2: pagina2.value,
-    linhas: props.linhas,
-    aoMudar2: (e) => (estado2.value = e),
-    aoSegurar2: (v) => (segura2.value = v),
-    aoFrase: (n) => (frase.value = n),
-    aoMudar: (e) => (estado.value = e),
-    aoSegurar: (v) => (segura.value = v),
+const monta = () => {
+  curto.value = f.value === 'cel' || innerHeight < 480
+  cena.value = montaCafe({
+    raiz: raiz.value, raiz2: raiz2.value, video: video.value, video2: video2.value, pagina: pagina.value, pagina2: pagina2.value, texto: texto.value,
+    aoFrase: (n) => (frase.value = n), aoMudar: (e) => (estado.value = e), aoMudar2: (e) => (estado2.value = e),
   })
-}, '500% 0px')
+}
+// girou o aparelho: troca para a gravação do outro formato
+const gira = () => {
+  if (formato() === f.value) return
+  f.value = formato()
+  cena.value?.destroi()
+  monta()
+}
+onMounted(() => {
+  monta()
+  addEventListener('resize', gira)
+})
+onBeforeUnmount(() => {
+  removeEventListener('resize', gira)
+  cena.value?.destroi()
+})
 </script>
 
 <style scoped>
-.troca { height: 520vh; height: 520svh; margin-top: -100vh; margin-top: -100svh; background: #0E1B2B; color: #E6EAED }
-.troca.parado { display: none }
-.texto2 :deep(button:not(.ctl-pula)) { background: #0E1B2BD9 }
-.texto2 :deep(p:empty) { display: none }
-.texto2 :deep(p:not(:empty)) { justify-self: start; padding: 2px 12px; border-radius: 8px; background-color: #0E1B2BD9; flex: none }
-.texto2 { position: absolute; z-index: 1; left: 40px; bottom: 24px; opacity: 0 }
-.cafe { height: 900vh; height: 900svh; background: #0E1B2B; color: #E6EAED }
-.palco { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden }
-.cafe .palco::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: var(--veu, 1); background: linear-gradient(90deg, #0E1B2B 0, #0E1B2Bf0 20%, #0E1B2Bcc 30%, #0E1B2B80 39%, #0E1B2B33 48%, transparent 57%) }
-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block }
-.texto { position: absolute; z-index: 1; left: max(40px, calc(50vw - 660px)); top: 0; bottom: 0; width: min(30vw, 380px); display: flex; flex-direction: column; justify-content: center; gap: 24px }
+.cafe { position: relative; height: 100vh; height: 100svh; overflow: hidden; background: #0E1B2B; color: #E6EAED }
+.cafe::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: var(--veu, 1); background: linear-gradient(90deg, #0E1B2B 0, #0E1B2Be6 20%, #0E1B2B99 32%, #0E1B2B4d 42%, transparent 55%) }
+.quadro { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); transform-origin: 50% 50%; will-change: transform }
+.quadro > * { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: fill }
+.quadro > img { opacity: 0 }
+.quadro[data-mostra=inicio] > .q-inicio, .quadro[data-mostra=fim] > .q-fim { opacity: 1 }
+.quadro[data-mostra=inicio] > video { opacity: 0 }
+/* a imagem parada do fim entra por cima do último quadro do vídeo */
+.quadro > .q-fim { transition: opacity .2s }
+.estreito { -webkit-mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent) }
+.vidro { position: absolute; z-index: 2; overflow: hidden; border-radius: 3px; opacity: 0; visibility: hidden; transition: opacity .35s, visibility .35s }
+.vidro.sim, .folha.sim { opacity: 1; visibility: visible }
+.nav { position: absolute; z-index: 3; left: 0; right: 0; bottom: 10px; justify-content: center }
+.rever { min-height: 44px; padding: 0 16px; border: 0; background: none; color: #E6EAED; font: 700 15px 'DM Sans', sans-serif; cursor: pointer; text-shadow: 0 1px 6px #0E1B2B }
+.texto { position: absolute; z-index: 1; left: max(40px, calc(50vw - 660px)); top: 0; bottom: 0; width: min(30vw, 380px); display: flex; flex-direction: column; justify-content: center; gap: 24px; pointer-events: none }
 .kick { margin: 0; font: 500 14px 'JetBrains Mono', monospace; color: #2AC38B }
 .frases { display: grid }
 h2 { margin: 0; grid-area: 1 / 1; font: 800 clamp(32px, 3.6vw, 52px)/1 'Bricolage Grotesque', sans-serif; letter-spacing: -.02em; text-wrap: balance; opacity: 0; transform: translateY(16px); transition: opacity .35s, transform .35s; visibility: hidden }
 h2.on { opacity: 1; transform: none; visibility: visible }
-.pagina { position: relative; z-index: 3; margin-top: -100vh; margin-top: -100svh; min-height: 100vh; min-height: 100svh; background: #0E1B2B; visibility: hidden; transform-origin: 0 0 }
-.pagina2 { background: #E6EAED; color: #0E1B2B; outline: 0 }
-.cafe.parado { height: 100vh; height: 100svh }
-.pagina.parado { margin-top: 0; visibility: visible }
-.parada { position: absolute; right: 8vw; top: 7%; height: 86%; border-radius: 28px; border: 3px solid #E6EAED }
-@media (max-width: 860px) {
-  .texto2 { left: 20px; right: 20px; bottom: 12px }
-  .cafe .palco::after { background: linear-gradient(0deg, #0E1B2B 0, #0E1B2Bf2 22%, #0E1B2B99 34%, transparent 46%) }
-  .cafe { height: 900svh }
-  .texto { left: 20px; right: 20px; width: auto; top: 66%; bottom: 16px; gap: 14px; justify-content: flex-start }
+.lado { position: relative; background: #0E1B2B; color: #0E1B2B; overflow: clip }
+.palco { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden }
+.folha { position: relative; z-index: 2; margin-top: -100vh; margin-top: -100svh; min-height: 100vh; min-height: 100svh; background: #E6EAED; opacity: 0; visibility: hidden; transition: opacity .35s, visibility .35s; container-type: inline-size }
+@media (max-aspect-ratio: 4/5) {
+  .cafe::after { background: linear-gradient(0deg, #0E1B2B 0, #0E1B2Bf2 20%, #0E1B2B99 32%, transparent 44%) }
+  .texto { left: 20px; right: 20px; width: auto; top: 70%; bottom: 70px; gap: 12px; justify-content: flex-start }
   h2 { font-size: 29px }
-  .parada { left: 20px; right: 20px; top: 12px; width: calc(100% - 40px); height: 60%; object-fit: cover }
+  .rever { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
 }
-@media (prefers-reduced-motion: reduce) {
-  .cafe { height: 100vh; height: 100svh }
-  .troca { display: none }
-  .pagina { margin-top: 0; visibility: visible }
-  h2 { transition: none }
+@media (max-height: 479px) {
+  .nav { inset: 0 10px 0 auto; width: 104px; flex-direction: column; flex-wrap: nowrap; align-items: stretch; justify-content: center }
+  .nav :deep(button) { white-space: normal; padding: 4px 10px; font-size: 14px; border-radius: 16px }
+  .nav :deep(.ctl-som) { align-self: center }
 }
+@media (prefers-reduced-motion: reduce) { h2, .vidro, .folha, .quadro > .q-fim { transition: none } .rever { display: none } }
 </style>

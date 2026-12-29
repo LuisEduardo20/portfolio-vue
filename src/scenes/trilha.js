@@ -1,7 +1,10 @@
 // Som da cena: cada fonte segue o que acontece na tela, em vez de um arquivo com hora para acabar.
 // A água é a gravação do vídeo do Luis, emendada em si mesma para não ter fim.
-import { registraMidia, som } from '../som.js'
-import { limita, menosMovimento } from '../util.js'
+import { registraMidia, som } from './som.js'
+import { limita, menosMovimento, suave } from './util.js'
+
+// quanto de água e de café está caindo em cada momento, de 0 a 1
+export const fluxo = (t) => ({ agua: suave(t, 3.85, 4.15) * (1 - suave(t, 8.05, 8.3)), cafe: suave(t, 13.3, 13.5) * (1 - suave(t, 14.95, 15.15)) })
 
 // batidas: [tempo da cena, frequências, duração, volume]
 const BATIDAS = [

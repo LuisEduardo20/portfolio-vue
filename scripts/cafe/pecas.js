@@ -258,7 +258,7 @@ export const balanca = () => {
 }
 
 export const VIDRO = { w: 4.1, h: 2.42, y: 2.12 }
-export const monitor = () => {
+export const monitor = (vila) => {
   const g = new T.Group(), esc = preto({ roughness: 0.38 }), al = aco({ color: '#8d8f92', roughness: 0.42 })
   g.add(malha(caixa(VIDRO.w + 0.09, VIDRO.h + 0.09, 0.09, 0.035), preto({ color: '#050505', roughness: 1, specularIntensity: 0.2 }), 0, VIDRO.y, 0.032, 'so'), malha(caixa(2.4, 1.3, 0.16, 0.07), esc, 0, VIDRO.y - 0.1, -0.07))
   g.add(malha(caixa(0.34, 1.9, 0.07, 0.03), al, 0, 1.0, -0.2), malha(caixa(1.45, 0.05, 1.05, 0.024), al, 0, 0.026, -0.02))
@@ -317,8 +317,40 @@ const lista = computed(() =>
     })
   })
   const vid = malha(new T.PlaneGeometry(VIDRO.w, VIDRO.h), new T.MeshBasicMaterial({ map: cod, toneMapped: false }), 0, VIDRO.y, 0.083, false)
-  const pag = malha(new T.PlaneGeometry(VIDRO.w, VIDRO.h), new T.MeshBasicMaterial({ color: COR.navy, transparent: true, opacity: 0, toneMapped: false }), 0, VIDRO.y, 0.085, false)
+  const pag = malha(new T.PlaneGeometry(VIDRO.w, VIDRO.h), new T.MeshBasicMaterial({ map: vila ? foto('/cafe3d/tela-pc.jpg', true) : null, color: '#ffffff', transparent: true, opacity: 0, toneMapped: false }), 0, VIDRO.y, 0.085, false)
   g.add(vid, pag)
+  g.userData.acende = (v) => {
+    pag.material.opacity = v
+    pag.visible = v > 0
+  }
+  return g
+}
+
+// celular em um apoio, ao lado do monitor: mostra a hora e depois abre a vila
+export const VIDRO3 = { w: 0.74, h: 1.56, y: 1.0 }
+export const celular = (vila) => {
+  const q = VIDRO3, g = new T.Group(), al = aco({ color: '#8d8f92', roughness: 0.38 })
+  g.add(malha(caixa(q.w + 0.07, q.h + 0.07, 0.085, 0.04), al, 0, q.y, 0), malha(caixa(q.w + 0.045, q.h + 0.045, 0.03, 0.014), preto({ color: '#050505', roughness: 0.3 }), 0, q.y, 0.034, false))
+  g.add(malha(caixa(0.2, 0.95, 0.05, 0.02), al, 0, 0.5, -0.13), malha(caixa(0.62, 0.045, 0.5, 0.02), al, 0, 0.023, -0.04), malha(caixa(0.5, 0.06, 0.2, 0.02), al, 0, 0.15, 0.0))
+  const espera = tela(740, 1560, (x, w, h) => {
+    const d = x.createLinearGradient(0, 0, 0, h)
+    d.addColorStop(0, '#16324f')
+    d.addColorStop(1, COR.navy)
+    x.fillStyle = d
+    x.fillRect(0, 0, w, h)
+    x.textAlign = 'center'
+    x.fillStyle = COR.mist
+    x.font = "800 190px 'Bricolage Grotesque', sans-serif"
+    x.fillText('17:42', w / 2, 420)
+    x.font = "500 44px 'DM Sans', sans-serif"
+    x.fillText('Hora do café', w / 2, 500)
+    for (let r = 230; r > 90; r -= 7) (x.fillStyle = (r / 7) % 2 < 1 ? '#0a1019' : '#182638'), x.beginPath(), x.arc(w / 2, 1000, r, 0, 7), x.fill()
+    x.fillStyle = '#E4502F'
+    x.beginPath(), x.arc(w / 2, 1000, 88, 0, 7), x.fill()
+  })
+  const plano = new T.PlaneGeometry(q.w, q.h), pag = malha(plano, new T.MeshBasicMaterial({ map: vila ? foto('/cafe3d/tela-cel.jpg', true) : null, transparent: true, opacity: 0, toneMapped: false }), 0, q.y, 0.052, false)
+  g.add(malha(plano, new T.MeshBasicMaterial({ map: espera, toneMapped: false }), 0, q.y, 0.0505, false), pag)
+  pag.visible = false
   g.userData.acende = (v) => {
     pag.material.opacity = v
     pag.visible = v > 0

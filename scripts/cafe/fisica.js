@@ -1,7 +1,7 @@
 // Líquidos simulados quadro a quadro: jatos, gotas, ondas e balanço nos recipientes.
 // Escala: uma xícara de 9 cm tem 0,9 unidade. A gravidade fica um pouco abaixo da real para o olho acompanhar.
 import * as T from 'three'
-import { limita } from '../util.js'
+import { limita } from '/src/scenes/util.js'
 
 const G = 70, PASSO = 1 / 240
 const rnd = (a = 1) => (Math.random() * 2 - 1) * a

@@ -18,7 +18,7 @@ float noSol(vec3 p){vec4 s=mSombra*vec4(p,1.);s.xyz/=s.w;
 const QUAD = 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}'
 
 export const monta = ({ r, c, cam, sol, tampo, moveis }) => {
-  const leve = innerWidth < 861, usa = { reflexo: true, volume: true, borrao: !leve }
+  const leve = false, usa = { reflexo: true, volume: true, borrao: !leve }
   const alvo = (o = {}) => new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, depthBuffer: false, ...o })
   const principal = alvo({ depthBuffer: true, samples: leve ? 2 : 4 })
   principal.depthTexture = new T.DepthTexture(4, 4, T.UnsignedIntType)

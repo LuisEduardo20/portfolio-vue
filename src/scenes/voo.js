@@ -19,7 +19,13 @@ export const criaVoo = (palco, alvo) => {
   const voo = {
     noAr: true,
     giro: 0,
-    leva() {
+    // chegou: o disco 3D já assumiu e a ilustração volta a ter o disco dela
+    leva(chegou) {
+      if (chegou) {
+        voo.noAr = false
+        el.style.visibility = sol.style.visibility = 'hidden'
+        return
+      }
       const a = capa.getBoundingClientRect(), p = palco.getBoundingClientRect()
       const x0 = a.left + a.width * X, y0 = a.top + a.height * Y, fim = palco.parentNode.getBoundingClientRect().top + scrollY
       // 0: no lugar dele, na ilustração · 1: o palco chegou ao alto da janela

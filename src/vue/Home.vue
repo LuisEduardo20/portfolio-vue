@@ -48,8 +48,8 @@ luis.eduardo</a>
 
 <CenaVinil :ui="ui" :tracks="tracksD" :stats="stats" />
 
-<CenaCafe :ui="ui" :linhas="bonus.map((b) => b.t)">
-<template #default="{ segue }"><VilaJogo @segue="segue" /></template>
+<CenaCafe :ui="ui">
+<template #default><VilaJogo /></template>
 <template #lado>
 <section id="bonus" class="lp-pad" style="max-width: 1280px; margin: 0 auto; padding: 96px 40px 24px; display: flex; flex-direction: column; gap: 40px">
 <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
@@ -78,6 +78,10 @@ luis.eduardo</a>
 <p style="margin: 0; font-family: 'Caveat', cursive; font-size: 24px; color: #33414F">{{ ui.menuNote }}</p>
 </div>
 </section>
+<footer class="lp-pad" style="border-top: 3px solid #0E1B2B; padding: 24px 40px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; max-width: 1280px; margin: 0 auto; font-size: 15px; color: #33414F">
+<span>{{ ui.footer }}</span>
+<span style="font-family: 'JetBrains Mono', monospace">© 2026 Luis Eduardo</span>
+</footer>
 </template>
 </CenaCafe>
 
@@ -132,10 +136,6 @@ luis.eduardo</a>
 </div>
 </div>
 </template>
-<footer class="lp-pad" style="border-top: 3px solid #0E1B2B; padding: 24px 40px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; max-width: 1280px; margin: 0 auto; font-size: 15px; color: #33414F">
-<span>{{ ui.footer }}</span>
-<span style="font-family: 'JetBrains Mono', monospace">© 2026 Luis Eduardo</span>
-</footer>
 </div>
 
 </template>
@@ -145,6 +145,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { BONUS, EXTRA, FILTERS, PROJECTS, TRACKS, UI_PT } from '/src/content/home.js'
 import CenaBonus from './cenas/CenaBonus.vue'
 import CenaCafe from './cenas/CenaCafe.vue'
+import { irPara } from '/src/scenes/palco.js'
 import VilaJogo from './cenas/VilaJogo.vue'
 import CenaVinil from './cenas/CenaVinil.vue'
 import { BONUS_EN, EXTRA_EN, FILTER_LABELS_EN, PROJECTS_EN, TRACKS_EN, UI_EN } from '/src/content/home.en.js'
@@ -266,7 +267,7 @@ const selP = computed(() => {
 
 // Salta direto para a seção: rolar até lá atravessaria as cenas animadas do caminho
 const vaiPara = (id) => {
-  document.getElementById(id)?.scrollIntoView({ behavior: 'instant' })
+  irPara(document.getElementById(id))
   history.replaceState(null, '', `#${id}`)
 }
 
