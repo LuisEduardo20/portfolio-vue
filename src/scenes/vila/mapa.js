@@ -8,50 +8,51 @@ const trava = (x0, y0, x1, y1) => { for (let y = y0; y <= y1; y++) for (let x = 
 
 // caminhos
 pinta(8, 13, 32, 14, 'p'); pinta(8, 9, 9, 14, 'p'); pinta(30, 9, 31, 14, 'p'); pinta(19, 9, 20, 25, 'p'); pinta(7, 22, 32, 23, 'p')
-pinta(16, 11, 23, 17, 'q'); pinta(0, 26, 39, 27, 'r'); pinta(28, 21, 33, 23, 'c'); pinta(34, 9, 37, 14, 'a'); pinta(33, 10, 33, 13, 'a')
-pinta(11, 18, 14, 20, 't')
+pinta(16, 11, 23, 17, 'q'); pinta(0, 26, 39, 27, 'r'); pinta(6, 9, 11, 11, 'c'); pinta(34, 9, 37, 14, 'a'); pinta(33, 10, 33, 13, 'a')
+pinta(33, 18, 36, 20, 't')
 for (let y = 9; y < 15; y++) for (let x = 33; x < 38; x++) if (chao[y][x] === 'a') solido[y][x] = true
 
 // matinho alto e flores
 export const mato = [], flores = []
 for (let y = 15; y <= 18; y++) for (let x = 2; x <= 4; x++) mato.push([x, y])
 for (let y = 6; y <= 9; y++) for (let x = 24; x <= 26; x++) mato.push([x, y])
-for (const [x, y] of [[5, 10], [6, 10], [6, 11], [10, 10], [11, 10], [11, 11], [15, 10], [24, 11], [24, 12], [28, 10], [33, 15], [34, 16], [24, 16], [15, 15], [15, 16], [22, 24], [16, 24], [10, 24], [26, 21], [12, 4], [13, 5], [35, 18], [36, 19]]) flores.push([x, y, Math.floor(acaso(x, y) * 3)])
+for (const [x, y] of [[4, 10], [5, 11], [5, 12], [13, 9], [14, 10], [13, 12], [15, 10], [24, 11], [24, 12], [28, 10], [33, 16], [32, 15], [24, 16], [15, 15], [15, 16], [22, 24], [16, 24], [10, 24], [26, 21], [12, 4], [13, 5], [26, 19], [13, 19], [14, 20]]) flores.push([x, y, Math.floor(acaso(x, y) * 3)])
 
 // árvores ocupam 2 x 2
 export const arvores = []
 const planta = (x, y) => { arvores.push([x, y]); trava(x, y, x + 1, y + 1) }
 for (let x = 0; x < L; x += 2) { planta(x, 0); planta(x, 28) }
 for (let y = 2; y < 26; y += 2) { planta(0, y); planta(38, y) }
-for (const [x, y] of [[2, 2], [4, 2], [12, 2], [14, 2], [2, 4], [24, 2], [26, 2], [22, 2], [34, 2], [36, 2], [36, 4], [14, 6], [2, 12], [2, 20], [2, 22], [4, 24], [2, 24], [12, 24], [26, 16], [24, 24], [30, 24], [32, 24], [36, 22], [36, 24], [34, 24], [35, 20]]) planta(x, y)
+for (const [x, y] of [[2, 2], [4, 2], [12, 2], [14, 2], [2, 4], [24, 2], [26, 2], [22, 2], [34, 2], [36, 2], [36, 4], [14, 6], [2, 12], [2, 20], [2, 22], [4, 24], [2, 24], [12, 24], [26, 16], [24, 24], [30, 24], [32, 24], [36, 22], [36, 24], [34, 24], [34, 15]]) planta(x, y)
 
+// a ordem do caminho é a ordem dos projetos: quem sai do começo passa primeiro pelo mais relevante
 // construções: x, y, largura e altura do pé · dx: coluna da porta
 export const casas = [
-  { id: 'agenda', arte: 'salao', x: 6, y: 5, l: 6, a: 4, porta: [8, 8] },
+  { id: 'agenda', arte: 'salao', x: 6, y: 18, l: 6, a: 4, porta: [8, 21] },
+  { id: 'ovos', arte: 'granja', x: 28, y: 18, l: 5, a: 4, porta: [30, 21] },
   { id: 'github', arte: 'observatorio', x: 28, y: 4, l: 6, a: 5, porta: [30, 8] },
-  { id: 'ovos', arte: 'granja', x: 6, y: 18, l: 5, a: 4, porta: [8, 21] },
-  { id: 'cor', arte: 'fliperama', x: 28, y: 16, l: 6, a: 5, porta: [30, 20] },
-  { arte: 'obra', x: 18, y: 5, l: 4, a: 3, fala: 'obra' },
+  { id: 'cor', arte: 'fliperama', x: 6, y: 4, l: 6, a: 5, porta: [8, 8] },
+  // o terreno do próximo projeto: frente é onde a pessoa para, olhando para ele
+  { arte: 'obra', x: 17, y: 5, l: 6, a: 4, fala: 'obra', frente: [19, 9] },
   { arte: 'cafe', x: 22, y: 19, l: 3, a: 2, fala: 'barista' },
 ]
 for (const c of casas) trava(c.x, c.y, c.x + c.l - 1, c.y + c.a - 1)
 
 export const cercas = []
 const cercado = (x, y) => { cercas.push([x, y]); solido[y][x] = true }
-for (let x = 11; x <= 15; x++) cercado(x, 17)
-for (let y = 18; y <= 21; y++) cercado(15, y)
-for (const x of [11, 12, 14]) cercado(x, 21)
+for (let x = 33; x <= 37; x++) cercado(x, 17)
+for (let y = 18; y <= 21; y++) cercado(37, y)
+for (const x of [33, 34, 36]) cercado(x, 21)
 
 export const objetos = [
-  { arte: 'letreiro', x: 10, y: 9, fala: 'placaAgenda' },
+  { arte: 'letreiro', x: 6, y: 22, fala: 'placaAgenda' },
   { arte: 'letreiro', x: 32, y: 9, fala: 'placaGithub' },
-  { arte: 'letreiro', x: 6, y: 22, fala: 'placaOvos' },
-  { arte: 'letreiro', x: 27, y: 22, fala: 'placaCor' },
-  { arte: 'letreiro', x: 21, y: 9, fala: 'obra' },
+  { arte: 'letreiro', x: 27, y: 22, fala: 'placaOvos' },
+  { arte: 'letreiro', x: 12, y: 9, fala: 'placaCor' },
   { arte: 'letreiro', x: 18, y: 24, fala: 'placaVila' },
   { arte: 'moto', x: 21, y: 25, l: 3, fala: 'moto' },
   { arte: 'poste', x: 15, y: 11 }, { arte: 'poste', x: 24, y: 14 + 1 }, { arte: 'poste', x: 18, y: 21 },
-  { arte: 'banco', x: 17, y: 10, l: 2 }, { arte: 'banco', x: 22, y: 10, l: 2 },
+  { arte: 'banco', x: 17, y: 10, l: 2 }, { arte: 'banco', x: 21, y: 10, l: 2 },
 ]
 for (const o of objetos) trava(o.x, o.y, o.x + (o.l || 1) - 1, o.y)
 export const inicio = [19, 25]
@@ -150,7 +151,7 @@ export const desenhaChao = () => {
   for (let x = 10; x < w; x += 48) p.f(x, 27 * T - 2, 24, 3, '#f2c84b').f(x, 27 * T - 2, 24, 1, '#ffe28a').f(x + 5 + (x % 9), 27 * T - 1, 3, 1, '#8a7c50')
   for (const [x, y] of [[23.4, 14], [26, 40], [4, 30]].map(([a, b]) => [a * T, 26 * T + b])) p.f(x, y, 14, 1, '#363c50').f(x + 5, y + 1, 9, 1, '#363c50').f(x + 12, y + 2, 8, 1, '#363c50')
   // palha no terreiro
-  for (let i = 0; i < 70; i++) { const x = 11 * T + acaso(i, 7) * 4 * T, y = 18 * T + acaso(i, 8) * 3 * T; if (m(x | 0, y | 0) === S) p.f(x | 0, y | 0, 5, 1, i % 2 ? '#f6df9c' : '#a67c42') }
+  for (let i = 0; i < 70; i++) { const x = 33 * T + acaso(i, 7) * 4 * T, y = 18 * T + acaso(i, 8) * 3 * T; if (m(x | 0, y | 0) === S) p.f(x | 0, y | 0, 5, 1, i % 2 ? '#f6df9c' : '#a67c42') }
   // o disco Lado A no piso da praça
   const cx = 20 * T, cy = 14.5 * T, x0 = p.x.getImageData(cx - 90, cy - 90, 180, 180), v = x0.data
   for (let j = -90; j < 90; j++) for (let i = -90; i < 90; i++) {

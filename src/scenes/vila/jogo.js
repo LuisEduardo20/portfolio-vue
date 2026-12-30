@@ -14,10 +14,11 @@ export const criaJogo = (canvas, avisa, calmo) => {
   const chaoPronto = desenhaChao(), lago = agua(), luis = arte.gente(arte.LUIS), amoraArte = arte.gato(), galinhaArte = arte.galinha(), lunaArte = arte.luna()
   const matoArte = arte.matoAlto(), florArte = [arte.flor('#fff6ee', '#ffc83d'), arte.flor('#ff8fb0'), arte.flor('#7da2ff')], arvoreArte = [0, 1, 2, 3].map((n) => arte.arvore(n)), ipeArte = [5, 6].map((n) => arte.arvore(n, true))
   const vila = arte.moradores(), nuvem = arte.nuvem()
-  const pessoas = [['cabeleireira', 11, 10], ['astronoma', 28, 11], ['granjeira', 12, 19], ['menino', 32, 22], ['barista', 24, 21]].map(([id, px, py]) => ({ id, x: px, y: py, dir: 'b', arte: vila[id] }))
-  const galinhas = [[13, 18], [14, 19], [11, 20]].map(([a, b], i) => ({ x: a, y: b, ox: a, oy: b, k: 1, dir: i % 2 ? 'e' : 'd', espera: i }))
+  const pessoas = [['cabeleireira', 13, 21], ['astronoma', 28, 11], ['granjeira', 34, 19], ['menino', 13, 11], ['barista', 24, 21]].map(([id, px, py]) => ({ id, x: px, y: py, dir: 'b', arte: vila[id] }))
+  const galinhas = [[35, 18], [36, 19], [33, 20]].map(([a, b], i) => ({ x: a, y: b, ox: a, oy: b, k: 1, dir: i % 2 ? 'e' : 'd', espera: i }))
   const eu = { x: inicio[0], y: inicio[1], ox: inicio[0], oy: inicio[1], k: 1, dir: 'c', passo: 0 }
   const amora = { x: inicio[0], y: inicio[1] + 1, ox: inicio[0], oy: inicio[1] + 1, k: 1, dir: 'c' }
+  const pista = chao.flatMap((l, b) => l.flatMap((k, a) => (k === 'c' ? [[a, b]] : [])))
   const visto = new Set(), piso = new Map(), notas = []
   const teclas = []
   let W = 0, H = 0, esc = 1, dpr = 1, t = 0, abertura = true, travado = false, rota = null, aoFim = null, area = null, iris = 1, irisAlvo = 1, aposIris = null, camX = 0, camY = 0, folga = 0, marca = null, ladrilho = 0, tamanho = [0, 0]
@@ -28,7 +29,7 @@ export const criaJogo = (canvas, avisa, calmo) => {
   const objetoEm = (a, b) => objetos.find((o) => o.fala && b === o.y && a >= o.x && a < o.x + (o.l || 1))
 
   // --- partes fixas do cenário, já com a linha de base que decide quem fica na frente
-  const IPES = [[14, 6], [26, 16], [2, 12], [35, 20], [24, 24]]
+  const IPES = [[14, 6], [26, 16], [2, 12], [34, 15], [24, 24]]
   const fixos = [], luzes = [], lampada = (x, y, raio, cor, forca = 1, treme = 0) => luzes.push({ x, y, raio, cor, forca, treme })
   arvores.forEach(([a, b], i) => {
     const ipe = IPES.findIndex((q) => q[0] === a && q[1] === b), c = ipe >= 0 ? ipeArte[ipe % 2] : arvoreArte[(i * 7 + b) % 4]
@@ -135,7 +136,7 @@ export const criaJogo = (canvas, avisa, calmo) => {
       avisa('nota', eu.x + eu.y)
     } else avisa('passo')
     let perto = null, d = 5
-    for (const c of casas) if (c.id) { const n = Math.hypot(c.porta[0] - eu.x, c.porta[1] - eu.y); if (n < d) d = n, perto = c.id }
+    for (const c of casas) if (c.id || c.frente) { const [a, b] = c.porta || c.frente, n = Math.hypot(a - eu.x, b - eu.y); if (n < d) d = n, perto = c.id || c.arte }
     if (perto !== area) avisa('area', (area = perto))
   }
   const olha = () => {
@@ -194,11 +195,11 @@ export const criaJogo = (canvas, avisa, calmo) => {
       if (f && f !== 'entrou') avisa('fala', f)
     },
     vaiAte(id) {
-      const c = casas.find((q) => q.id === id), r = caminho((a, b) => a === c.porta[0] && b === c.porta[1] + 1)
+      const c = casas.find((q) => (q.id || q.arte) === id), [px, py] = c.frente || [c.porta[0], c.porta[1] + 1], r = caminho((a, b) => a === px && b === py)
       if (!r) return false
       rota = r
-      marca = c.porta
-      aoFim = () => tenta('c')
+      marca = [px, py - 1]
+      aoFim = () => { if (c.id) return tenta('c'); eu.dir = 'c'; jogo.acao() }
       return true
     },
     // toque ou clique no mapa: anda até lá; se for algo para ver, vai até ele e olha
@@ -256,7 +257,7 @@ export const criaJogo = (canvas, avisa, calmo) => {
         g.espera = 0.8 + Math.random() * 3
         g.bica = Math.random() < 0.5
         const d = NOMES[Math.floor(Math.random() * 4)], a = g.x + VET[d][0], b = g.y + VET[d][1]
-        if (!g.bica && !calmo() && a >= 11 && a <= 14 && b >= 18 && b <= 20 && livre(a, b) && !(eu.x === a && eu.y === b) && !galinhas.some((o) => o.x === a && o.y === b)) {
+        if (!g.bica && !calmo() && a >= 33 && a <= 36 && b >= 18 && b <= 20 && livre(a, b) && !(eu.x === a && eu.y === b) && !galinhas.some((o) => o.x === a && o.y === b)) {
           const lado = VET[d][0] ? d : g.dir
           anda(g, d)
           g.dir = lado
@@ -290,8 +291,8 @@ export const criaJogo = (canvas, avisa, calmo) => {
   // --- desenho
   const lugar = (q) => [Math.round((q.ox + (q.x - q.ox) * q.k) * T), Math.round((q.oy + (q.y - q.oy) * q.k) * T)]
   const ondeLuna = () => (calmo() ? [18 * T, 19 * T] : [20 * T + Math.sin(t * 0.22) * 156, 16 * T + Math.sin(t * 0.44) * 60])
-  // algarismos de 1 a 4 em 3 x 5, um bit por ponto
-  const ALGARISMO = [[2, 6, 2, 2, 7], [7, 1, 7, 4, 7], [7, 1, 3, 1, 7], [5, 5, 7, 1, 1]]
+  // algarismos de 1 a 9 em 3 x 5, um bit por ponto
+  const ALGARISMO = [[2, 6, 2, 2, 7], [7, 1, 7, 4, 7], [7, 1, 3, 1, 7], [5, 5, 7, 1, 1], [7, 4, 7, 1, 7], [7, 4, 7, 5, 7], [7, 1, 2, 2, 2], [7, 5, 7, 5, 7], [7, 5, 7, 1, 7]]
   const numero = (n, a, b) => {
     x.fillStyle = '#16202e'; x.fillRect(a - 9, b - 8, 18, 16); x.fillRect(a - 8, b - 9, 16, 18)
     x.fillStyle = '#fff'; x.fillRect(a - 7, b - 7, 14, 14)
@@ -309,7 +310,7 @@ export const criaJogo = (canvas, avisa, calmo) => {
     let fx = ex + 16, fy = ey + 8
     if (abertura) {
       fx = L * T / 2 + (parado ? 0 : Math.sin(t * 0.1) * 200)
-      fy = 14 * T + (parado ? 0 : Math.sin(t * 0.17) * 90)
+      fy = 12.9 * T + (parado ? 0 : Math.sin(t * 0.17) * 90)
     }
     const prende = (v, max) => (max < 0 ? Math.round(max / 2) : Math.round(Math.max(0, Math.min(max, v))))
     camX = prende(fx - W / 2, L * T - W)
@@ -346,7 +347,7 @@ export const criaJogo = (canvas, avisa, calmo) => {
       }
     }
     // piso do fliperama
-    for (let b = 21; b < 24; b++) for (let a = 28; a < 34; a++) {
+    for (const [a, b] of pista) {
       const p = piso.get(b * L + a), idade = p ? t - p.t : 99, X = a * T, Y = b * T
       const vivo = idade < 7, cor = vivo ? p.cor : ARCO[(a * 2 + b * 5 + (parado ? 0 : Math.floor(t * 0.8))) % 9], v = vivo ? Math.min(1, (7 - idade) / 2) : 0.4
       x.globalAlpha = v; x.fillStyle = cor; x.fillRect(X + 4, Y + 4, 25, 25)

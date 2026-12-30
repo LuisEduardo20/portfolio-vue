@@ -13,7 +13,7 @@ export const FALAS = {
   placaGithub: ['Placa', ['Observatório GitHub Searcher. Aqui se procura gente, não estrela.']],
   placaOvos: ['Placa', ['Granja Controle da Venda de Ovos. Fiado, só com registro.']],
   placaCor: ['Placa', ['Fliperama Adivinhe a cor. Pise no chão colorido!']],
-  obra: ['Placa', ['Próximo lançamento em obras.', 'A Amora ainda está gravando esse lado do disco. Em breve!']],
+  obra: ['Em construção', ['Aqui vai abrir o próximo projeto do Luis.', 'A Amora ainda está gravando esse lado do disco. Em breve!']],
   moto: ['Moto', ['A Lander preta do Luis. O motor ainda está quente.']],
   amora: ['Amora', ['Miau.', '(Ela quer ver todos os projetos. Ou quer sachê.)']],
   luna: ['Luna', ['Au! A Luna abana o rabo lá de cima.']],
@@ -22,5 +22,5 @@ export const FALAS = {
   menino: ['Menino', ['Qual é o código dessa cor? Eu quase acertei!', 'Entre no fliperama e tente você.']],
   astronoma: ['Astrônoma', ['Me diga um nickname do GitHub e eu mostro o perfil.', 'A luneta fica dentro do observatório.']],
   barista: ['Barista', ['Um café coado, saindo!', 'Se quiser conversar com o Luis, o contato fica no fim da página.']],
-  fim: ['Amora', ['Miau! Você visitou os quatro projetos.', 'O café da praça está aberto. Bora tomar um?']],
+  fim: ['Amora', ['Miau! Você visitou todos os projetos.', 'O café da praça está aberto. Bora tomar um?']],
 }

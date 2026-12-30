@@ -117,6 +117,9 @@ kbd{font:600 13px/1 DM Sans,sans-serif;background:#f3f5f7;color:var(--navy);bord
 .lista img{border-radius:6px;flex:none}
 .lista strong{flex:1;font-size:17px;line-height:1.25}.lista strong i{display:block;font:400 14px/1.4 DM Sans;color:var(--mint)}
 .lista strong b{display:inline-block;min-width:22px;font:400 24px/1 Pixel,DM Sans,sans-serif;color:var(--slate)}.lista strong em{display:inline-block;margin-left:8px;padding:3px 8px;border-radius:5px;background:var(--blue);color:var(--navy);font:700 13px/1.2 DM Sans,sans-serif}
+.lista .obras{background:repeating-linear-gradient(135deg,#ffd84d14 0 10px,#0000 10px 20px),var(--navy);outline:2px dashed #ffd84d99;outline-offset:-2px}
+.lista .obras>span{width:48px;height:48px;flex:none;display:grid;place-items:center;border-radius:6px;background:#ffd84d;color:var(--navy);font:400 34px/1 Pixel,DM Sans,sans-serif}
+.lista .obras strong em{background:#ffd84d}.lista .obras small{display:block;margin-top:3px;font:400 14px/1.4 DM Sans,sans-serif;color:var(--mist)}
 .lista li div{display:flex;gap:8px;flex-wrap:wrap}.lista>button{align-self:flex-start;margin-top:auto}
 .encarte>*{max-width:1040px;margin-inline:auto}
 .encarte header{display:grid;grid-template-columns:minmax(150px,290px) minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:start}

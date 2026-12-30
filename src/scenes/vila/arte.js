@@ -100,8 +100,15 @@ const amplia = (linhas, cores, w, h, ox = 0, oy = 0) => {
 }
 const letras = (p, linhas, cor, ox, oy, k = 1) => { linhas.forEach((l, j) => [...l].forEach((c, i) => c !== '.' && p.f(ox + i * k, oy + j * k, k, k, cor))); return p }
 const dobra = (meia) => meia.map((l) => l + [...l].reverse().join(''))
-const LETRA = { A: ['.#.', '#.#', '###', '#.#', '#.#'], D: ['##.', '#.#', '#.#', '#.#', '##.'], L: ['#..', '#..', '#..', '#..', '###'], O: ['###', '#.#', '#.#', '#.#', '###'], C: ['###', '#..', '#..', '#..', '###'], F: ['###', '#..', '##.', '#..', '#..'], E: ['###', '#..', '##.', '#..', '###'] }
-export const escreve = (p, texto, cor, x, y, k = 1) => { [...texto].forEach((l, i) => LETRA[l] && letras(p, LETRA[l], cor, x + i * 4 * k, y, k)); return p }
+const LETRA = { A: ['.#.', '#.#', '###', '#.#', '#.#'], D: ['##.', '#.#', '#.#', '#.#', '##.'], L: ['#..', '#..', '#..', '#..', '###'], O: ['###', '#.#', '#.#', '#.#', '###'], C: ['###', '#..', '#..', '#..', '###'], F: ['###', '#..', '##.', '#..', '#..'], E: ['###', '#..', '##.', '#..', '###'], M: ['#...#', '##.##', '#.#.#', '#...#', '#...#'], N: ['#..#', '##.#', '#.##', '#..#', '#..#'], S: ['###', '#..', '###', '..#', '###'], T: ['###', '.#.', '.#.', '.#.', '.#.'], R: ['##.', '#.#', '##.', '#.#', '#.#'], U: ['#.#', '#.#', '#.#', '#.#', '###'], V: ['#.#', '#.#', '#.#', '#.#', '.#.'], P: ['##.', '#.#', '##.', '#..', '#..'], J: ['..#', '..#', '..#', '#.#', '###'], B: ['##.', '#.#', '##.', '#.#', '##.'], 'Ç': ['###', '#..', '#..', '#..', '###', '.#.'], 'Ã': ['###', '...', '.#.', '#.#', '###', '#.#', '#.#'] }
+export const escreve = (p, texto, cor, x, y, k = 1) => {
+  for (const l of texto) {
+    const g = LETRA[l]
+    if (g) letras(p, g, cor, x, y - (g.length === 7 ? 2 * k : 0), k)
+    x += ((g ? g[0].length : 2) + 1) * k
+  }
+  return p
+}
 
 /* ---------- gente ---------- */
 const CABELO = ['......hh', '...hhhhH', '..hhHhhh', '.hhhhhHh', '.hHhhhhh']
@@ -446,18 +453,40 @@ export const cafe = () => {
   return acaba(p, 0.1)
 }
 export const obra = () => {
-  const p = caneta(64, 56), viga = (x, y, w, h) => { p.r(x, y, w, h, '#d99a4e'); w > h ? p.r(x, y, w, 0.5, '#ffd596').r(x, y + h - 1, w, 1, '#9a5f28') : p.r(x, y, 0.5, h, '#ffd596').r(x + w - 1, y, 1, h, '#9a5f28'); for (let i = 0; i < Math.max(w, h); i += 7) w > h ? p.r(x + i, y + 1.5, 4, 0.5, '#b97a34') : p.r(x + 1.5, y + i, 0.5, 4, '#b97a34') }
-  p.r(3, 46, 58, 8, '#a88765').r(3, 46, 58, 1, '#dcc09a')
-  for (let i = 0; i < 90; i++) p.f(8 + Math.floor(acaso(i, 1) * 110), 94 + Math.floor(acaso(i, 2) * 13), 2, 1, i % 2 ? '#7f6248' : '#cdae86')
-  p.linha(10, 44, 27, 15, '#a56b2d', 2)
-  p.r(32, 33, 22, 13, '#e8c9b4')
-  for (let j = 0; j < 4; j++) for (let i = 0; i < 4 - (j ? 0 : 1); i++) { const n = acaso(i, j), a = 32 + i * 5.5 + (j % 2 ? 0 : 1); p.r(a, 33.5 + j * 3.2, 5, 2.5, mistura('#d9704f', n > 0.5 ? '#ffb08a' : '#8a3a2c', n * 0.3)).r(a, 33.5 + j * 3.2, 5, 0.5, '#f59a78') }
-  for (const x of [6, 28, 54]) viga(x, 8, 4, 40)
-  for (const y of [10, 28]) viga(4, y, 56, 4)
-  placa(p, 12, 15, 40, 13, '#ffd84d')
-  for (let j = 0; j < 26; j++) for (let i = 0; i < 80; i++) if ((i + 400 - j) % 18 < 9) p.f(24 + i, 30 + j, 1, 1, '#2a3048')
-  p.r(12, 15, 40, 0.5, '#fff0a8')
-  p.r(46, 43, 9, 7, '#c3ccd8').r(46, 43, 9, 1, '#eef4fa').r(47, 41.5, 7, 2, '#8a5a3a')
+  const p = caneta(96, 84), viga = (x, y, w, h) => { p.r(x, y, w, h, '#d99a4e'); w > h ? p.r(x, y, w, 0.5, '#ffd596').r(x, y + h - 1, w, 1, '#9a5f28') : p.r(x, y, 0.5, h, '#ffd596').r(x + w - 1, y, 1, h, '#9a5f28'); for (let i = 0; i < Math.max(w, h) - 4; i += 7) w > h ? p.r(x + i, y + 1.5, 4, 0.5, '#b97a34') : p.r(x + 1.5, y + i, 0.5, 4, '#b97a34') }
+  // terreno revirado
+  p.r(2, 72, 92, 10, '#a88765').r(2, 72, 92, 1, '#dcc09a')
+  for (let i = 0; i < 150; i++) p.f(6 + Math.floor(acaso(i, 1) * 180), 147 + Math.floor(acaso(i, 2) * 15), 2, 1, i % 2 ? '#7f6248' : '#cdae86')
+  // fundo escuro do prédio e paredes de tijolo pela metade
+  p.r(8, 24, 80, 49, '#4a4358').r(8, 24, 80, 1, '#6b6480')
+  for (let j = 0; j < 8; j++) for (let i = 0; i < 14; i++) {
+    const a = 8 + i * 6 - (j % 2 ? 3 : 0), topo = [6, 7, 5, 4, 2, 2, 1, 1, 2, 3, 4, 6, 7, 6][i], b = 69 - j * 3.5
+    if (j >= topo || a < 8 || a > 83) continue
+    const n = acaso(i, j)
+    p.r(a, b, 5.5, 3, mistura('#d9704f', n > 0.5 ? '#ffb08a' : '#8a3a2c', n * 0.3)).r(a, b, 5.5, 0.5, '#f59a78')
+  }
+  // andaime e guindaste
+  for (const x of [5, 32, 60, 87]) viga(x, 20, 4, 54)
+  viga(3, 58, 90, 4)
+  p.linha(10, 57, 31, 47, '#a56b2d', 2)
+  p.r(74, 1, 4, 20, '#e0a020').r(74, 1, 1, 20, '#ffe28a').r(40, 2, 48, 3, '#e0a020').r(40, 2, 48, 0.5, '#ffe28a').r(83, 5, 6, 5, '#7f8aa6').r(83, 5, 6, 0.5, '#c6cfde')
+  for (let i = 0; i < 8; i++) p.r(42 + i * 4, 3, 1, 1.5, '#9a6a10')
+  p.r(47, 5, 0.5, 10, '#2a3048').r(44, 14, 7, 4, '#d9704f').r(44, 14, 7, 0.5, '#ffb08a')
+  // a placa grande, que se lê de longe
+  placa(p, 3, 23, 90, 30, '#ffd84d')
+  for (const y0 of [46, 98]) for (let j = 0; j < 8; j++) for (let i = 0; i < 180; i++) if ((i + 400 - j) % 18 < 9) p.f(6 + i, y0 + j, 1, 1, '#2a3048')
+  escreve(p, 'EM CONSTRUÇÃO', '#16202e', 13, 62, 3)
+  escreve(p, 'NOVO PROJETO EM BREVE', '#8a4a10', 9, 85, 2)
+  // cavaletes, cones e balde na frente
+  for (const x of [8, 66]) {
+    p.r(x + 2, 71, 1.5, 10, '#8a5a3a').r(x + 17, 71, 1.5, 10, '#8a5a3a').r(x, 70, 21, 5, '#fff6ea').r(x, 74.5, 21, 0.5, '#b39d7e')
+    for (let j = 0; j < 9; j++) for (let i = 0; i < 42; i++) if ((i + j) % 14 < 7) p.f(x * 2 + i, 140 + j, 1, 1, '#e2453c')
+    p.r(x + 9, 66.5, 4, 3.5, '#ff9a2e').r(x + 9.5, 67, 1, 1, '#fff0b0')
+    p.luz(x + 9, 66.5, 4, 3.5, '#ffb23c')
+  }
+  for (const x of [34, 57]) p.r(x, 80, 8, 1.5, '#c2521a').r(x + 1.5, 76, 5, 4, '#ff7a2e').r(x + 2.5, 72, 3, 4, '#ff7a2e').r(x + 3, 71, 2, 1, '#ff9a5a').r(x + 1.5, 76.5, 5, 1.5, '#ffffff').r(x + 2.5, 73, 0.5, 6, '#ffb27a')
+  p.luz(3, 27, 90, 22, '#ffd98a')
+  p.e.getContext('2d').drawImage(p.c, 12, 54, 170, 44, 12, 54, 170, 44)
   return acaba(p, 0.12)
 }
 export const letreiro = () => {

@@ -21,10 +21,11 @@ const muda = (m) => {
   modo = tela.dataset.modo = m
   jogo.trava(m !== 'vila')
 }
-const conta = () => { $('[data-conta]').textContent = `${jogo.visto.size}/4` }
+const conta = () => { $('[data-conta]').textContent = `${jogo.visto.size}/${ORDEM.length}` }
+conta()
 const lugar = (id) => {
   area.classList.toggle('sim', !!id)
-  if (id) area.textContent = PROJETOS[id].titulo
+  if (id) area.textContent = PROJETOS[id]?.titulo ?? 'Em construção'
 }
 
 /* conversa */
@@ -98,7 +99,7 @@ const sai = () => {
   lugar(ultimo)
   som.volta()
   canvas.focus({ preventScroll: true })
-  if (jogo.visto.size === 4 && !fimContado) {
+  if (jogo.visto.size === ORDEM.length && !fimContado) {
     fimContado = true
     jogo.trava(true)
     setTimeout(() => { som.fim(); fala('fim') }, calmo() ? 0 : 700)
@@ -125,6 +126,16 @@ $('[data-joga]').onclick = () => {
 }
 
 /* lista: o caminho curto para quem não quer jogar */
+const emObras = () => {
+  const li = el('li', '', 'obras'), nome = el('strong', 'Novo projeto'), ir = el('button', 'Ver a obra'), d = el('div'), marca = el('span', '+')
+  marca.setAttribute('aria-hidden', 'true')
+  nome.prepend(el('b', `${ORDEM.length + 1}`))
+  nome.append(el('em', 'Em construção'), el('small', 'O próximo projeto do Luis vai abrir aqui.'))
+  ir.onclick = () => { fechaLista(); jogo.vaiAte('obra') }
+  d.append(ir)
+  li.append(marca, nome, d)
+  return li
+}
 const abreLista = () => {
   $('.lista ol').replaceChildren(...ORDEM.map((id, i) => {
     const li = el('li'), img = Object.assign(new Image(48, 48), { src: PROJETOS[id].capa, alt: '' }), nome = el('strong', PROJETOS[id].titulo)
@@ -140,7 +151,7 @@ const abreLista = () => {
     if (i === 0) nome.append(el('em', 'Destaque'))
     if (jogo.visto.has(id)) nome.append(el('i', 'visitado'))
     return li
-  }))
+  }), emObras())
   lista.hidden = false
   muda('lista')
   som.ok()
