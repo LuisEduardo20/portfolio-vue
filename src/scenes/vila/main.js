@@ -1,4 +1,7 @@
 import { criaAgenda } from './agenda.js'
+import { criaFeira } from './feira.js'
+import { criaLuneta } from './luneta.js'
+import { criaPiso } from './piso.js'
 import { FALAS, ORDEM, PROJETOS } from './dados.js'
 import { criaJogo } from './jogo.js'
 import { HORAS } from './luz.js'
@@ -79,7 +82,8 @@ const mostra = (id) => {
     return f
   }))
   $('.abre').href = p.link
-  $('[data-joga]').hidden = id !== 'agenda'
+  $('[data-joga]').hidden = !JOGOS[id]
+  if (JOGOS[id]) $('[data-joga]').textContent = `Jogar: ${JOGOS[id][0]}`
   // próximo da ordem ainda não visitado
   const i = ORDEM.indexOf(id), prox = [...ORDEM.slice(i + 1), ...ORDEM.slice(0, i)].find((k) => !jogo.visto.has(k)), b = $('[data-prox]')
   b.hidden = !prox
@@ -107,22 +111,31 @@ const sai = () => {
 }
 raiz.querySelectorAll('[data-sai]').forEach((b) => (b.onclick = sai))
 
-/* minijogo do projeto, para quem quiser */
-const agenda = criaAgenda($('.jogo'), {
-  som, link: PROJETOS.agenda.link,
-  parado: () => jogo.dorme || !!raiz.closest('[inert]'),
-  sai() {
-    $('.jogo').hidden = true
-    encarte.hidden = false
-    muda('projeto')
-    $('[data-joga]').focus({ preventScroll: true })
-  },
-})
+/* minijogo de cada projeto, para quem quiser: [nome, quem cria] */
+const JOGOS = { agenda: ['Encaixe os clientes', criaAgenda], ovos: ['Feira da granja', criaFeira], github: ['Luneta', criaLuneta], cor: ['Piso colorido', criaPiso] }
+const mesa = $('.jogo')
+let partida = null
 $('[data-joga]').onclick = () => {
+  const [nome, cria] = JOGOS[ultimo]
+  partida = cria(mesa, {
+    som, link: PROJETOS[ultimo].link,
+    parado: () => jogo.dorme || !!raiz.closest('[inert]'),
+    sai() {
+      partida = null
+      jogo.manual = false
+      mesa.hidden = true
+      encarte.hidden = false
+      muda('projeto')
+      $('[data-joga]').focus({ preventScroll: true })
+    },
+  })
+  mesa.setAttribute('aria-label', `Minijogo: ${nome}`)
   encarte.hidden = true
-  $('.jogo').hidden = false
+  mesa.hidden = false
   muda('jogo')
-  agenda.inicio()
+  // a vila fica parada por baixo: o aparelho cuida só do minijogo
+  jogo.manual = true
+  partida.inicio()
 }
 
 /* lista: o caminho curto para quem não quer jogar */
@@ -198,7 +211,7 @@ const A = () => {
   else if (modo === 'vila') jogo.acao()
 }
 const B = () => {
-  if (modo === 'jogo') agenda.fecha()
+  if (modo === 'jogo') partida?.fecha()
   else if (modo === 'projeto') sai()
   else if (modo === 'lista') fechaLista()
   else if (modo === 'fala') segue()
@@ -258,6 +271,6 @@ conta()
 // fora da tela, o jogo dorme
 const olho = new IntersectionObserver(([e]) => { jogo.dorme = !e.isIntersecting; if (jogo.dorme) jogo.soltaTudo() })
 olho.observe(raiz)
-if (import.meta.env.DEV || location.hash === '#teste') window.vila = Object.assign(jogo, { agenda })
-return { destroi() { agenda.para(); fim.abort(); olho.disconnect(); observa.disconnect(); clearInterval(relogio); jogo.fim() } }
+if (import.meta.env.DEV || location.hash === '#teste') window.vila = Object.defineProperty(jogo, 'partida', { get: () => partida })
+return { destroi() { partida?.para(); fim.abort(); olho.disconnect(); observa.disconnect(); clearInterval(relogio); jogo.fim() } }
 }

@@ -1,0 +1,119 @@
+// Feira da granja, Luneta e Piso colorido. A base (.jogo, .capa-jogo, .valendo) está em VilaJogo.vue.
+.vila .jogo{
+.nao{animation:nega .3s}
+&.capa-jogo{.caras canvas{width:auto;height:64px}.caras .piso{width:64px;height:64px}}
+dl{margin:0}dd{margin:0}
+
+&.feira{
+ .topo strong{min-width:112px;font-size:28px}
+ .feirinha{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,28%);gap:14px}
+ .banca{display:grid;grid-template-rows:minmax(84px,.8fr) auto minmax(76px,1.2fr) auto;gap:clamp(8px,1.4cqh,12px);min-height:0}
+ .freguesia{position:relative;display:flex;align-items:center;gap:14px;padding:8px 14px 14px;border-radius:8px;background:var(--navy2);overflow:hidden}
+ .freguesia.chega{animation:senta .22s}
+ .freguesia canvas{width:min(96px,14cqh);height:min(96px,14cqh)}
+ .balao{font-size:clamp(17px,2.2cqw,22px);line-height:1.3;color:#fff}
+ .balao b{display:block;font-size:14px;color:var(--slate)}
+ mark{background:none;color:#ffd84d;font-weight:700}
+ .linha{display:flex;gap:8px;align-items:center}
+ .cesta{flex:1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:52px;padding:4px 10px;border:2px dashed #38506e;border-radius:8px;font-size:15px;color:var(--mist)}
+ .cesta strong{margin-left:auto;color:#fff;white-space:nowrap}
+ .item{min-height:36px;padding:4px 10px;border-width:1px;font-size:14px}
+ button:disabled{opacity:.4;cursor:default}
+ .produtos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;min-height:0}
+ .produtos button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px;line-height:1.2;background:var(--navy2);min-height:0}
+ .produtos canvas{width:auto;height:min(104px,13cqh)}
+ .produtos small{font:500 14px/1.2 DM Sans,sans-serif;color:var(--mist)}
+ .fecha{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .anota{background:#ffd84d;color:var(--navy);border-color:#ffd84d}
+ .caderno{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:8px;background:#fff6dc;color:#33291b;min-height:0;overflow:hidden}
+ .fiados{flex:1;display:flex;flex-direction:column;gap:6px;min-height:0;overflow-y:auto;font-size:15px}
+ .fiado{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;padding:4px 12px;background:#fff;color:#33291b;border:1px solid #c9b88e}
+ .fiado small{font:500 14px/1 DM Sans,sans-serif}
+ dl{display:grid;gap:4px;border-top:1px solid #c9b88e;padding-top:8px;font-size:15px}
+ dl div{display:flex;justify-content:space-between}dd{font-weight:700}
+}
+
+&.luneta{
+ .observa{flex:1;min-height:0;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) minmax(210px,27%);gap:12px}
+ .pistas{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:16px}
+ .pistas span{padding:6px 12px;border-radius:6px;background:#ffd84d;color:var(--navy);font-weight:700}
+ .ceu{position:relative;border-radius:8px;overflow:hidden;outline-offset:-3px}
+ .fundo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+ .estrela{position:absolute;width:52px;height:52px;min-height:0;padding:0;margin:-26px 0 0 -26px;border:0;background:none;display:grid;place-items:center;overflow:visible}
+ .estrela canvas{width:48px;height:48px}
+ .estrela small{position:absolute;top:100%;left:50%;transform:translate(-50%,-6px);font:500 13px/1 DM Sans,sans-serif;color:var(--mist);white-space:nowrap;pointer-events:none;text-shadow:0 0 4px #0b1430,0 0 4px #0b1430}
+ .mira small{transform:translate(-50%,18px)}
+ .vista canvas{opacity:.6}.errada small{text-decoration:line-through}
+ .lente{position:absolute;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;border:5px solid #d9a13b;outline:2px solid #6a4a14;background:#ffffff14;opacity:0;pointer-events:none;transition:left .16s,top .16s}
+ .lente.sim{opacity:1}
+ .ficha{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:16px;border-radius:8px;background:var(--navy2);min-height:0}
+ .ficha canvas{width:64px;height:64px}
+ .ficha>div{width:100%}
+ .ficha strong{font-size:19px;color:#fff}
+ .ficha dl{margin-top:6px;display:grid;gap:4px;font-size:15px}
+ .ficha dl div{display:flex;justify-content:space-between;gap:8px}.ficha dt{color:var(--slate)}.ficha dd{font-weight:700}
+ .ficha button{width:100%;margin-top:auto}
+}
+
+.piso{position:relative;min-height:0;padding:0;border:0;border-radius:6px;background:var(--cor);box-shadow:inset 0 0 0 3px #ffffff40,0 5px 0 #05080f}
+&.pisos{
+ .letreiro{display:flex;justify-content:space-between;align-items:center;gap:12px}
+ .letreiro>div{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 16px;font-size:16px}
+ .codigo{font:400 clamp(38px,6cqw,56px)/1 Pixel,DM Sans,sans-serif;color:#fff}
+ .codigo span+span{margin-left:.16em}
+ .vidas{flex:none;font-size:26px;line-height:1;color:#ff8d7a;white-space:nowrap}
+ .pista{position:relative;flex:1;min-height:0;display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);padding:10px;border-radius:8px;background:#05080f}
+ .pista[data-n='12']{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .pista .caiu{animation:cai .5s forwards}
+ .certo{box-shadow:inset 0 0 0 4px #fff}
+ .boneco{position:absolute;left:0;top:0;width:64px;height:96px;pointer-events:none;transition:transform .17s linear}
+ .boneco.caiu{animation:some .5s forwards}
+ .pe .cheio:disabled{opacity:.4}
+}
+}
+@keyframes cai{to{transform:scale(.3);opacity:0}}
+@keyframes some{to{opacity:0}}
+
+@container(max-width:640px){.vila .jogo{
+&.feira{
+ .topo strong{min-width:96px;font-size:24px}
+ .feirinha{grid-template:minmax(0,1fr) auto/minmax(0,1fr);gap:8px}
+ .banca{grid-template-rows:minmax(84px,.8fr) auto minmax(0,1.6fr) auto}
+ .produtos{grid-template-columns:1fr 1fr}
+ .cesta strong{margin-left:0}
+ .produtos canvas{height:min(72px,6.6cqh)}
+ .freguesia canvas{width:56px;height:56px}
+ .caderno{padding:8px 10px;gap:6px;font-size:14px}
+ .fiados{flex-direction:row;overflow-x:auto;overflow-y:hidden;align-items:center;min-height:44px;touch-action:pan-x}
+ .fiado{flex:none}
+ dl{grid-template-columns:repeat(3,auto);justify-content:space-between;font-size:14px;line-height:1.2}dl div{display:block}
+}
+&.luneta{
+ .observa{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);gap:8px}
+ .pistas{font-size:15px}.pistas b{width:100%}
+ .ficha{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px 12px;padding:10px 12px;min-height:166px}
+ .ficha>p{grid-column:1/-1}
+ .ficha button{grid-column:1/-1;margin:0}
+ .ficha dl{gap:0;font-size:14px}
+}
+&.pisos .pista[data-n='12']{grid-template-columns:repeat(3,minmax(0,1fr))}
+&.pisos .boneco{width:48px;height:72px}
+}}
+@container(min-width:641px) and (max-height:430px){.vila .jogo{
+&.feira{
+ .topo strong{font-size:24px}.feirinha{gap:10px}
+ .banca{grid-template-rows:minmax(0,1fr) auto minmax(0,1.1fr) auto;gap:6px}
+ .freguesia{padding:2px 12px 8px}.freguesia canvas{width:40px;height:40px}.balao{font-size:16px;line-height:1.2}
+ .cesta{min-height:40px}.item{min-height:30px;padding:2px 8px}.linha button{min-height:36px}
+ .produtos canvas{height:30px}.produtos button{padding:2px 8px;gap:0 8px;flex-flow:row wrap;align-content:center}.fecha button{min-height:38px;padding-block:6px}
+ .caderno{padding:8px 10px;gap:4px}dl{font-size:14px;gap:0;padding-top:4px}
+}
+&.luneta{.ficha{padding:8px 12px;gap:4px}.ficha canvas{width:32px;height:32px}.ficha dl{gap:0;font-size:14px}.observa{gap:8px}}
+&.pisos .codigo{font-size:32px}
+&.pisos .boneco{width:32px;height:48px}
+}}
+@container(max-width:640px) and (max-height:700px){.vila .jogo.feira{
+ .produtos button{flex-flow:row wrap;align-content:center;gap:0 8px;padding:2px 6px}
+ .produtos canvas{height:34px}
+ .produtos small{width:100%;text-align:center}
+}}

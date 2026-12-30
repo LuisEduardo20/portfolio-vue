@@ -30,7 +30,7 @@
             <small></small>
             <h2 tabindex="-1"></h2>
             <p class="texto"></p>
-            <div class="acoes"><a class="abre" target="_blank" rel="noopener">Ouvir o single ↗</a><button data-joga>Jogar: encaixe os clientes</button><button data-sai>Voltar para a vila</button></div>
+            <div class="acoes"><a class="abre" target="_blank" rel="noopener">Ouvir o single ↗</a><button data-joga></button><button data-sai>Voltar para a vila</button></div>
           </div>
         </header>
         <h3>Faixas deste single</h3>
@@ -38,7 +38,7 @@
         <div class="prints"></div>
         <div class="acoes fim"><button class="cheio" data-prox></button><button data-sai>Voltar para a vila</button></div>
       </article>
-      <div class="jogo" role="dialog" aria-label="Minijogo: encaixe os clientes" hidden></div>
+      <div class="jogo" role="dialog" hidden></div>
       <!-- controles por toque, flutuando sobre o mapa -->
       <div class="controle">
         <div class="pad" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div>
@@ -51,6 +51,7 @@
 
 <script setup>
 import { onBeforeUnmount, onMounted, ref } from 'vue'
+import './minijogos.scss'
 
 const raiz = ref(null)
 let vila = null, saiu = false
