@@ -74,7 +74,8 @@ export function montaVinil({ stage, canvas, hint, passos: steps, meses, aoMudar 
   for (const x of [-1.8, 1.8])
     for (const z of [-1.35, 1.35]) mesh(new T.CylinderGeometry(0.2, 0.16, 0.2, 24), navy, V(x, -0.42, z), deck)
   const C = V(-0.45, 0.36, 0)
-  mesh(slab(4.3, 3.3, 3, 0.12), navy, V(0, -2.02, 0), deck)
+  // o móvel termina dentro da tampa clara: com as duas faces na mesma altura, uma piscava por cima da outra
+  mesh(slab(4.3, 3.3, 2.92, 0.12), navy, V(0, -2.06, 0), deck)
   mesh(slab(4.7, 3.7, 0.16, 0.14), mist, V(0, -0.6, 0), deck)
   for (const x of [-1.05, 1.05]) {
     mesh(slab(1.95, 0.06, 2.3, 0.02), mat('#1d3350', 0.6), V(x, -2.05, 1.66), deck)

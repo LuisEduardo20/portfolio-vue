@@ -5,7 +5,8 @@ export const PROJETOS = {
   cor: { titulo: 'Adivinhe a cor', cat: 'Jogos', capa: '/vila/capa-cor.webp', lugar: 'o fliperama', texto: 'Jogo rápido de navegador: aparece uma cor e você precisa acertar o código hexadecimal dela entre as opções, somando pontos a cada acerto.', itens: ['Rodadas rápidas com pontuação', 'Treina o olho para códigos de cor', 'Feito em React'], prints: [], link: 'https://guess-the-color-eight.vercel.app' },
   github: { titulo: 'GitHub Searcher', cat: 'Utilidades', capa: '/vila/capa-github.webp', lugar: 'o observatório', texto: 'Busca usuários do GitHub pelo nickname e mostra as informações públicas do perfil em uma interface limpa.', itens: ['Busca por nickname', 'Dados públicos do perfil', 'Feito em React'], prints: [], link: 'https://github-searcher-v2.vercel.app' },
 }
-export const ORDEM = ['agenda', 'ovos', 'cor', 'github']
+// do mais relevante para o menos: define a lista, os números sobre as portas e o próximo projeto
+export const ORDEM = ['agenda', 'ovos', 'github', 'cor']
 export const FALAS = {
   placaVila: ['Placa', ['Vila Lado A. Cada prédio guarda um projeto do Luis.', 'Entre pela porta para ver o encarte.']],
   placaAgenda: ['Placa', ['Salão AgendaAqui. Atendimento com hora marcada.']],

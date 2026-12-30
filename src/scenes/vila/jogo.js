@@ -1,5 +1,6 @@
 // Motor do jogo: mapa, movimento, câmera e desenho. Não sabe nada de HTML: avisa tudo por eventos.
 import * as arte from './arte.js'
+import { ORDEM } from './dados.js'
 import { CLIMA, clarao, entre } from './luz.js'
 import { A, L, agua, arvores, casas, cercas, chao, desenhaChao, flores, inicio, livre as chaoLivre, mato, nenufares, objetos } from './mapa.js'
 const { T } = arte
@@ -289,6 +290,14 @@ export const criaJogo = (canvas, avisa, calmo) => {
   // --- desenho
   const lugar = (q) => [Math.round((q.ox + (q.x - q.ox) * q.k) * T), Math.round((q.oy + (q.y - q.oy) * q.k) * T)]
   const ondeLuna = () => (calmo() ? [18 * T, 19 * T] : [20 * T + Math.sin(t * 0.22) * 156, 16 * T + Math.sin(t * 0.44) * 60])
+  // algarismos de 1 a 4 em 3 x 5, um bit por ponto
+  const ALGARISMO = [[2, 6, 2, 2, 7], [7, 1, 7, 4, 7], [7, 1, 3, 1, 7], [5, 5, 7, 1, 1]]
+  const numero = (n, a, b) => {
+    x.fillStyle = '#16202e'; x.fillRect(a - 9, b - 8, 18, 16); x.fillRect(a - 8, b - 9, 16, 18)
+    x.fillStyle = '#fff'; x.fillRect(a - 7, b - 7, 14, 14)
+    x.fillStyle = '#1a5fc2'
+    ALGARISMO[n].forEach((l, j) => { for (let i = 0; i < 3; i++) if (l & (4 >> i)) x.fillRect(a - 3 + i * 2, b - 5 + j * 2, 2, 2) })
+  }
   const seta = (a, b) => {
     const forma = (cor, g) => { x.fillStyle = cor; x.fillRect(a - 4 - g, b - 13 - g, 8 + 2 * g, 13 + g); for (let i = -g; i < 9 + g; i++) x.fillRect(a - 9 - g + Math.max(0, i), b + i, 18 + 2 * g - 2 * Math.max(0, i), 1) }
     forma('#3a2410', 2); forma('#ffc62e', 0)
@@ -507,7 +516,7 @@ export const criaJogo = (canvas, avisa, calmo) => {
     // setas sobre as portas
     for (const c of casas) if (c.id && !abertura) {
       const a = c.porta[0] * T + 16, b = c.porta[1] * T - 28 + (parado ? 0 : Math.round(Math.sin(t * 4) * 3))
-      if (!visto.has(c.id)) { seta(a, b); continue }
+      if (!visto.has(c.id)) { seta(a, b); numero(ORDEM.indexOf(c.id), a, b - 25); continue }
       x.fillStyle = '#0f4a38'; x.fillRect(a - 12, b - 6, 24, 20); x.fillRect(a - 10, b - 8, 20, 24)
       x.fillStyle = '#2ac38b'; x.fillRect(a - 10, b - 6, 20, 20); x.fillStyle = '#7be3bd'; x.fillRect(a - 10, b - 6, 20, 2)
       x.fillStyle = '#fff'; for (let i = 0; i < 11; i++) x.fillRect(a - 6 + i, b + 3 + (i < 4 ? i : 7 - i) , 2, 4)

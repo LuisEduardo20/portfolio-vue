@@ -17,6 +17,13 @@ const FORMATOS = {
 export const telaCheia = () => formato() === 'cel' || innerHeight < 480
 const FAIXA = 64 // altura reservada para os botões, embaixo da tela
 
+// a gravação em alta só vai para quem tem tela para ela e conexão que aguente
+const LARGURA = { pc: 1440, cel: 720 }
+const alta = (f) => {
+  const c = navigator.connection, cobre = Math.max(innerWidth, innerHeight * FORMATOS[f].a) * (devicePixelRatio || 1)
+  return cobre > LARGURA[f] * 1.1 && !c?.saveData && !/2g|3g/.test(c?.effectiveType || '') && !(navigator.deviceMemory < 4) ? '-hd' : ''
+}
+
 export const formato = () => (innerWidth / innerHeight < 0.8 ? 'cel' : 'pc')
 
 export const montaCafe = ({ raiz, raiz2, video, video2, video3, lingua, pagina, pagina2, barra1, barra2, esq, linha2, texto, aoFrase, aoMudar, aoMudar2 }) => {
@@ -38,8 +45,8 @@ export const montaCafe = ({ raiz, raiz2, video, video2, video3, lingua, pagina, 
     v.load()
   }
   // a volta mostra a página das faixas bônus na tela, então há um vídeo para cada língua
-  const mudaLingua = (l) => vivo && carrega(video3, `/clipes/volta-${f}-${(lingua = l)}.mp4`)
-  carrega(video, `/clipes/cafe-${f}.mp4`).then(() => vivo && carrega(video2, `/clipes/troca-${f}.mp4`)).then(() => mudaLingua(lingua))
+  const q = alta(f), mudaLingua = (l) => vivo && carrega(video3, `/clipes/volta-${f}-${(lingua = l)}${q}.mp4`)
+  carrega(video, `/clipes/cafe-${f}${q}.mp4`).then(() => vivo && carrega(video2, `/clipes/troca-${f}${q}.mp4`)).then(() => mudaLingua(lingua))
 
   // ---------- enquadramento ----------
   // o vídeo cobre a janela no começo e, no fim, a tela dele fica no maior tamanho que cabe com a moldura em volta
