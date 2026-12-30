@@ -1,5 +1,6 @@
 <template>
   <section id="pausa" ref="raiz" class="cafe" :class="{ cheia: curto }" :aria-label="ui.cnAriaCoffee">
+    <i ref="regua" class="regua"></i>
     <div class="quadro" data-mostra="inicio">
       <img class="q-inicio" :src="`/clipes/cafe-${f}-inicio.webp`" alt="" />
       <video ref="video" muted playsinline preload="auto" aria-hidden="true"></video>
@@ -41,7 +42,7 @@ import { menosMovimento } from '/src/scenes/util.js'
 import ControlesCena from './ControlesCena.vue'
 
 const props = defineProps({ ui: { type: Object, required: true }, lang: { type: String, default: 'pt' } })
-const raiz = ref(null), raiz2 = ref(null), video = ref(null), video2 = ref(null), video3 = ref(null), pagina = ref(null), pagina2 = ref(null), texto = ref(null)
+const raiz = ref(null), regua = ref(null), raiz2 = ref(null), video = ref(null), video2 = ref(null), video3 = ref(null), pagina = ref(null), pagina2 = ref(null), texto = ref(null)
 const barra1 = ref(null), barra2 = ref(null), esq = ref(null), linha2 = ref(null)
 const f = ref(formato()), frase = ref(0), estado = ref('idle'), estado2 = ref('idle'), cena = shallowRef(null), curto = ref(false)
 const segue = () => (menosMovimento.matches ? cena.value?.c2.avanca() : estado2.value === 'done' ? cena.value?.c2.avanca() : cena.value?.c2.toca())
@@ -49,7 +50,7 @@ const segue = () => (menosMovimento.matches ? cena.value?.c2.avanca() : estado2.
 const monta = () => {
   curto.value = telaCheia()
   cena.value = montaCafe({
-    raiz: raiz.value, raiz2: raiz2.value, video: video.value, video2: video2.value, video3: video3.value, lingua: props.lang, pagina: pagina.value, pagina2: pagina2.value, barra1: barra1.value, barra2: barra2.value, esq: esq.value, linha2: linha2.value, texto: texto.value,
+    raiz: raiz.value, regua: regua.value, raiz2: raiz2.value, video: video.value, video2: video2.value, video3: video3.value, lingua: props.lang, pagina: pagina.value, pagina2: pagina2.value, barra1: barra1.value, barra2: barra2.value, esq: esq.value, linha2: linha2.value, texto: texto.value,
     aoFrase: (n) => (frase.value = n), aoMudar: (e) => (estado.value = e), aoMudar2: (e) => (estado2.value = e),
   })
 }
@@ -73,7 +74,10 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-.cafe { position: relative; height: 100vh; height: 100svh; overflow: hidden; background: #0E1B2B; color: #E6EAED }
+/* a cena tem a altura da janela com a barra do navegador escondida (--alto, se o navegador der ainda mais espaço);
+   a regua mede a janela com a barra à vista, que é onde os botões e o monitor precisam caber */
+.regua { position: absolute; top: 0; width: 0; height: 100vh; height: 100svh; visibility: hidden }
+.cafe { position: relative; height: 100vh; height: max(100lvh, var(--alto, 0px)); overflow: hidden; box-shadow: 0 160px 0 #0E1B2B; background: #0E1B2B; color: #E6EAED }
 .cafe::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: var(--veu, 1); background: linear-gradient(90deg, #0E1B2B 0, #0E1B2Be6 20%, #0E1B2B99 32%, #0E1B2B4d 42%, transparent 55%) }
 .quadro { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); transform-origin: 50% 50%; will-change: transform }
 .quadro > * { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: fill }
@@ -85,26 +89,25 @@ onBeforeUnmount(() => {
 /* a imagem parada do fim entra por cima do último quadro do vídeo */
 .quadro > .q-fim { transition: opacity .2s }
 .estreito { -webkit-mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent) }
+.raso { -webkit-mask: linear-gradient(#000 var(--some), transparent); mask: linear-gradient(#000 var(--some), transparent) }
 .vidro { display: flex; flex-direction: column; position: absolute; z-index: 2; overflow: hidden; border-radius: 3px; opacity: 0; visibility: hidden; transition: opacity .35s, visibility .35s }
 .vidro.sim { opacity: 1; visibility: visible }
 .cheia .vidro { border-radius: 0 }
-.nav { position: absolute; z-index: 3; left: 0; right: 0; bottom: 10px; justify-content: center }
+.nav { position: absolute; z-index: 3; left: 0; right: 0; bottom: calc(var(--folga, 0px) + 10px); justify-content: center }
 .nav.alto { top: max(10px, env(safe-area-inset-top)); bottom: auto; padding: 0 10px; justify-content: space-between; pointer-events: none }
 .alto :deep(button) { pointer-events: auto }
 .alto .rever { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%) }
 .rever { min-height: 44px; padding: 0 16px; border: 0; background: none; color: #E6EAED; font: 700 15px 'DM Sans', sans-serif; cursor: pointer; text-shadow: 0 1px 6px #0E1B2B }
-.texto { position: absolute; z-index: 1; left: max(40px, calc(50vw - 660px)); top: 0; bottom: 0; width: min(30vw, 380px); display: flex; flex-direction: column; justify-content: center; gap: 24px; pointer-events: none }
+.texto { position: absolute; z-index: 1; left: max(40px, calc(50vw - 660px)); top: 0; bottom: var(--folga, 0px); width: min(30vw, 380px); display: flex; flex-direction: column; justify-content: center; gap: 24px; pointer-events: none }
 .kick { margin: 0; font: 500 14px 'JetBrains Mono', monospace; color: #2AC38B }
 .frases { display: grid }
 h2 { margin: 0; grid-area: 1 / 1; font: 800 clamp(32px, 3.6vw, 52px)/1 'Bricolage Grotesque', sans-serif; letter-spacing: -.02em; text-wrap: balance; opacity: 0; transform: translateY(16px); transition: opacity .35s, transform .35s; visibility: hidden }
 h2.on { opacity: 1; transform: none; visibility: visible }
 /* mesmo lugar da cena anterior: as duas nunca aparecem uma embaixo da outra */
-.lado { margin-top: -100vh; margin-top: -100svh; z-index: 4; opacity: 0; pointer-events: none; transition: opacity .35s; position: relative; display: flow-root; background: #0E1B2B; color: #0E1B2B; overflow: clip }
+.lado { margin-top: -100vh; margin-top: calc(-1 * max(100lvh, var(--alto, 0px))); z-index: 4; opacity: 0; pointer-events: none; transition: opacity .35s; position: relative; display: flow-root; background: #0E1B2B; color: #0E1B2B; overflow: clip }
 .lado.frente { opacity: 1; pointer-events: auto }
-.palco { position: sticky; z-index: 3; top: 0; height: 100vh; height: 100lvh; overflow: hidden; background: #0E1B2B; pointer-events: none }
+.palco { position: sticky; z-index: 3; top: 0; height: 100vh; height: max(100lvh, var(--alto, 0px)); overflow: hidden; background: #0E1B2B; pointer-events: none }
 .palco.vazado { clip-path: var(--recorte) }
-.palco > .quadro { top: 50vh; top: 50svh }
-.palco > .nav { bottom: 10px; bottom: calc(100lvh - 100svh + 10px) }
 .palco > .nav :deep(button) { pointer-events: auto }
 .folha :deep(section) { padding-top: 48px !important }
 @media (max-height: 479px) { .palco > .nav { justify-content: flex-start; padding-left: 10px } }

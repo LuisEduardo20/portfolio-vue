@@ -26,7 +26,7 @@ const alta = (f) => {
 
 export const formato = () => (innerWidth / innerHeight < 0.8 ? 'cel' : 'pc')
 
-export const montaCafe = ({ raiz, raiz2, video, video2, video3, lingua, pagina, pagina2, barra1, barra2, esq, linha2, texto, aoFrase, aoMudar, aoMudar2 }) => {
+export const montaCafe = ({ raiz, regua, raiz2, video, video2, video3, lingua, pagina, pagina2, barra1, barra2, esq, linha2, texto, aoFrase, aoMudar, aoMudar2 }) => {
   const f = formato(), F = FORMATOS[f], trilha = criaTrilha('/clipes/cafe-som.mp3', '/clipes/cafe-musica.mp3', f === 'cel' ? 18.12 : 18.52), fecha = new AbortController(), { signal } = fecha
   let raf = 0, W = 0, H = 0, vivo = true, zoom = {}, k1 = 0, k2 = 0
   const blobs = []
@@ -50,21 +50,32 @@ export const montaCafe = ({ raiz, raiz2, video, video2, video3, lingua, pagina, 
 
   // ---------- enquadramento ----------
   // o vídeo cobre a janela no começo e, no fim, a tela dele fica no maior tamanho que cabe com a moldura em volta
+  // em tela cheia, a vila acompanha a barra do navegador: cresce quando ela some e encolhe quando ela volta
+  const cabe = () => telaCheia() && (pagina.style.height = `${Math.min(raiz.clientHeight, innerHeight)}px`)
+  const alto = () => {
+    for (const e of [raiz, raiz2]) e.style.setProperty('--alto', `${innerHeight}px`)
+    cabe()
+  }
   const mede = () => {
     W = raiz.clientWidth
-    H = raiz.clientHeight
-    const cobre = Math.max(W, H * F.a), cheia = telaCheia(), baixo = cheia ? 0 : FAIXA, cima = cheia ? 0 : 28
-    const l1 = cheia ? Math.max(W / F.tela.w, (H / F.tela.h) * F.a) * 1.01 : Math.min((W * 0.88) / F.tela.w, ((H - baixo - cima) / F.tela.h) * F.a)
+    H = regua.offsetHeight
+    // T: a cena inteira, com a barra do navegador escondida. A sobra embaixo só tem imagem, nunca botões
+    const T = raiz.clientHeight, sobra = (T - H) / 2
+    for (const e of [raiz, raiz2]) e.style.setProperty('--folga', `${T - H}px`)
+    const cobre = Math.max(W, T * F.a), cheia = telaCheia(), baixo = cheia ? 0 : FAIXA, cima = cheia ? 0 : 28
+    const l1 = cheia ? Math.max(W / F.tela.w, (T / F.tela.h) * F.a) * 1.01 : Math.min((W * 0.88) / F.tela.w, ((H - baixo - cima) / F.tela.h) * F.a)
     // monitor em pé: cabe inteiro, com a moldura; com o celular deitado não há altura, e ele passa da janela
     const baixa = H < 480, cima2 = baixa ? 0 : f === 'cel' ? 12 : 24
     const l2 = baixa ? (W * 0.66) / F.pe.w : Math.min((W * 0.93) / F.pe.w, ((H - FAIXA - cima2) / F.pe.h) * F.a)
     // desce: quanto o centro da tela sobe para dar lugar aos botões
-    zoom = { cobre, l1, l2, sobe: (baixo - cima) / 2, sobe2: baixa ? 0 : (FAIXA - cima2) / 2 }
-    const w = cheia ? W : l1 * F.tela.w, h = cheia ? H : (l1 / F.a) * F.tela.h
+    const c1 = (baixo - cima) / 2, c2 = baixa ? 0 : (FAIXA - cima2) / 2
+    zoom = { cobre, l1, l2, sobe: cheia ? 0 : c1 + sobra, sobe2: baixa ? 0 : c2 + sobra }
+    const w = cheia ? W : l1 * F.tela.w, h = cheia ? T : (l1 / F.a) * F.tela.h
     for (const v of [video, video2]) Object.assign(v.parentNode.style, { width: `${cobre}px`, height: `${cobre / F.a}px` })
-    Object.assign(pagina.style, { width: `${w}px`, height: `${h}px`, left: `${(W - w) / 2}px`, top: `${(H - h) / 2 - zoom.sobe}px` })
+    Object.assign(pagina.style, { width: `${w}px`, height: `${h}px`, left: `${(W - w) / 2}px`, top: `${cheia ? 0 : (H - h) / 2 - c1}px` })
+    cabe()
     // a página rola por baixo da cena, que tem um recorte no lugar do vidro: a moldura fica parada em volta
-    const palco = video2.parentNode.parentNode, P = palco.offsetHeight, w2 = l2 * F.pe.w, t2 = baixa ? P : (l2 / F.a) * F.pe.h, x2 = (W - w2) / 2, y0 = baixa ? 0 : (H - t2) / 2 - zoom.sobe2
+    const palco = video2.parentNode.parentNode, P = palco.offsetHeight, w2 = l2 * F.pe.w, t2 = baixa ? P : (l2 / F.a) * F.pe.h, x2 = (W - w2) / 2, y0 = baixa ? 0 : (H - t2) / 2 - c2
     // a barra do navegador ocupa o alto do vidro; o recorte começa embaixo dela
     const b1 = cheia ? 0 : h * BARRA.vila, b2 = baixa ? 36 : t2 * BARRA.bonus, y2 = y0 + b2, h2 = t2 - b2
     if (b1) pinta(barra1, w, b1, (x, a, b) => barra(x, a, b, ENDERECO.vila))
@@ -88,6 +99,10 @@ export const montaCafe = ({ raiz, raiz2, video, video2, video3, lingua, pagina, 
     const q = v.parentNode
     q.style.transform = `translate(-50%, calc(-50% - ${sobe}px)) scale(${l / zoom.cobre})`
     q.classList.toggle('estreito', l < W - 2)
+    // com a barra do navegador escondida, a imagem pode acabar antes da janela: a borda de baixo se desfaz
+    const h = l / F.a, falta = raiz.clientHeight / 2 + sobe - h / 2
+    q.classList.toggle('raso', falta > 1 && l >= W - 2)
+    q.style.setProperty('--some', `${100 - limita((falta * 1.6) / h) * 100}%`)
   }
   const log = (a, b, u) => Math.exp(mix(Math.log(a), Math.log(b), u))
   // k: 0 cobre a janela · 1 parado diante da tela
@@ -99,6 +114,9 @@ export const montaCafe = ({ raiz, raiz2, video, video2, video3, lingua, pagina, 
   }
   const olho = new ResizeObserver(mede)
   olho.observe(raiz)
+  olho.observe(regua)
+  addEventListener('resize', alto, { signal })
+  alto()
   mede()
   document.fonts?.ready.then(() => vivo && mede())
 
@@ -154,7 +172,7 @@ export const montaCafe = ({ raiz, raiz2, video, video2, video3, lingua, pagina, 
     topo: () => topo(raiz),
     chega: 700,
     porta: () => topo(raiz) - H * 0.6,
-    antes: () => topo(raiz) - H,
+    antes: () => topo(raiz) - innerHeight,
     pronta: pronta(video),
     toca(acabou) {
       para1 = roda(video, 0, (t) => (escreve(t), poe1(suave(t, 18.4, 21.7))), acabou)

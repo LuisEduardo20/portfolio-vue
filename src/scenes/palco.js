@@ -13,6 +13,8 @@ let resto = 0 // até quando ignorar o embalo do gesto que ficou para trás
 let pausa = 180 // ms sem rolar que separam um gesto do seguinte; maior logo depois de trocar de seção
 let ouvintes = null
 let preso = 0 // até quando a página fica onde a troca de seção a deixou
+let dedo = false // há um dedo na tela
+let gasto = false // o gesto desse dedo já trocou de seção: só vale de novo depois que ele sair da tela
 let indo = false // deslizando de uma seção para a vizinha
 
 const agora = () => performance.now()
@@ -56,8 +58,9 @@ const poeNaFrente = (c, sim) => c.sobre && c.naFrente !== sim && c.frente((c.naF
 const segura = () => {
   resto = preso = agora() + 320
   pausa = 450
+  gasto = dedo
   trava(true)
-  setTimeout(() => atual || indo || trava(false), 340)
+  setTimeout(() => atual || indo || gasto || trava(false), 340)
 }
 // entre a seção de cima e a cena do café a página nunca para no meio do caminho
 const passa = (y) => {
@@ -69,10 +72,15 @@ const passa = (y) => {
     segura()
   })
 }
+const soltou = () => {
+  if (!gasto) return
+  gasto = false
+  if (!atual && !indo && agora() >= preso) trava(false)
+}
 const paraDeIr = () => {
   if (!indo) return
   cancelAnimationFrame(raf)
-  indo = false
+  indo = gasto = false
   trava(false)
 }
 // a cena da frente sai devagar para mostrar a de trás; só depois ela volta ao estado final
@@ -221,7 +229,17 @@ const escuta = () => {
     // o embalo do trackpad continua depois que a cena acaba: espera ele parar
     if (!atual && !indo) resto = Math.max(resto, e.timeStamp + pausa)
   }, forte)
-  addEventListener('touchmove', (e) => (atual || indo || agora() < preso) && e.cancelable && e.preventDefault(), forte)
+  addEventListener('touchstart', (e) => {
+    dedo = true
+    // um dedo novo: se o anterior sumiu sem avisar, a página não fica presa
+    if (e.touches.length === 1) soltou()
+  }, { passive: true, capture: true, signal })
+  for (const n of ['touchend', 'touchcancel']) addEventListener(n, (e) => {
+    if (e.touches.length) return
+    dedo = false
+    soltou()
+  }, { passive: true, capture: true, signal })
+  addEventListener('touchmove', (e) => (atual || indo || gasto || agora() < preso) && e.cancelable && e.preventDefault(), forte)
   addEventListener('keydown', (e) => {
     if (!atual || e.ctrlKey || e.metaKey || e.altKey) return
     const c = atual
@@ -232,7 +250,7 @@ const escuta = () => {
   addEventListener('scroll', () => {
     const y = scrollY, desce = y > ultimaY, antes = ultimaY
     ultimaY = y
-    if (atual || indo || agora() < preso) {
+    if (atual || indo || gasto || agora() < preso) {
       if (Math.abs(y - donde) < 2) return
       // o navegador ainda está gastando o embalo: espera ele acabar
       if (preso) preso = Math.max(preso, agora() + 180)
