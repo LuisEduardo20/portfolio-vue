@@ -310,7 +310,7 @@ export const criaJogo = (canvas, avisa, calmo) => {
     let fx = ex + 16, fy = ey + 8
     if (abertura) {
       fx = L * T / 2 + (parado ? 0 : Math.sin(t * 0.1) * 200)
-      fy = 12.9 * T + (parado ? 0 : Math.sin(t * 0.17) * 90)
+      fy = (tamanho[0] < 560 ? 12.9 : 12.1) * T + (parado ? 0 : Math.sin(t * 0.17) * 90)
     }
     const prende = (v, max) => (max < 0 ? Math.round(max / 2) : Math.round(Math.max(0, Math.min(max, v))))
     camX = prende(fx - W / 2, L * T - W)
