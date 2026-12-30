@@ -10,6 +10,7 @@ let raf = 0
 let salto = -1e9 // última rolagem feita por link ou botão
 let ultimaY = 0
 let resto = 0 // até quando ignorar o embalo do gesto que ficou para trás
+let pausa = 180 // ms sem rolar que separam um gesto do seguinte; maior logo depois de trocar de seção
 let ouvintes = null
 let preso = 0 // até quando a página fica onde a troca de seção a deixou
 let indo = false // deslizando de uma seção para a vizinha
@@ -24,7 +25,7 @@ const poe = (y) => {
 const trava = (sim) => {
   // no toque, só isto acaba com o embalo do dedo; com mouse, a barra continua no lugar para a página não mudar de largura
   if (matchMedia('(pointer: coarse)').matches) document.documentElement.style.overflow = sim ? 'hidden' : ''
-  resto = agora() + 200
+  resto = Math.max(resto, agora() + 200)
 }
 // leva a página até y em ms, com partida e chegada suaves
 const desliza = (y, ms, depois) => {
@@ -54,6 +55,7 @@ const poeNaFrente = (c, sim) => c.sobre && c.naFrente !== sim && c.frente((c.naF
 // segura o embalo do gesto, para não atravessar a seção
 const segura = () => {
   resto = preso = agora() + 320
+  pausa = 450
   trava(true)
   setTimeout(() => atual || indo || trava(false), 340)
 }
@@ -207,7 +209,9 @@ const escuta = () => {
   ultimaY = scrollY
   addEventListener('wheel', (e) => {
     if (e.ctrlKey) return
-    if (!atual && !indo && agora() > resto) {
+    // vale a hora em que o gesto aconteceu: em aparelho lento, os eventos chegam aqui atrasados
+    if (!atual && !indo && e.timeStamp > resto) {
+      pausa = 180
       const s = sobre()
       if (!s || modal() || !e.deltaY || (s.naFrente && e.deltaY > 0) || Math.abs(scrollY - s.topo()) > 2 || rolaDentro(e)) return
       e.preventDefault()
@@ -215,7 +219,7 @@ const escuta = () => {
     }
     e.preventDefault()
     // o embalo do trackpad continua depois que a cena acaba: espera ele parar
-    if (!atual && !indo) resto = agora() + 180
+    if (!atual && !indo) resto = Math.max(resto, e.timeStamp + pausa)
   }, forte)
   addEventListener('touchmove', (e) => (atual || indo || agora() < preso) && e.cancelable && e.preventDefault(), forte)
   addEventListener('keydown', (e) => {
